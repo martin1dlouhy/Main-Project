@@ -17,6 +17,15 @@ Martin does not want the name of his former company anywhere visible on this web
 
 **Resist refactoring shared modules out of these files.** Self-containment is intentional. 2–7k line files are normal here.
 
+## Desktop app: the main tool since 1 Dec 2026
+
+Martin now works mainly in the desktop app „Investment Tools“ (a private Claude artifact installed through „Install as app“). This web stays as the backup, for the lawyer (Úvěrová dokumentace) and for the tools that are not in the app yet. Five tools ship in the app: `dashboard.html`, `debt-calculator.html`, `real-estate-prompt-generator.html`, `termsheet-generator.html`, `loan-documentation.html`, together with `profilend-auth.js`, `google-drive-sync.js`, `dashboard-bridge.js` and `design-system/`.
+
+- **These files are the single source for both.** The app is built from them by `../Investment Tools - aplikace/sestav/sestav.ps1`. Never edit the built copies in `../Investment Tools - aplikace/app/apps/`.
+- **A change to any of those files is not finished until the app is rebuilt and its dry run passes** (commands and rules: `../Investment Tools - aplikace/CLAUDE.md`). Then the app gets a new published version (only with Martin's go-ahead) and Martin gets the usual git command for the web, so that the backup matches the app.
+- The build applies exact-text patches from `sestav/upravy.json`, because inside the app a page has no `confirm()` / `prompt()`, no browser downloads, printing, pop-up windows or folder picker of its own, and no network. If you reword a patched line, the build stops and names the patch: fix the patch. Every new `confirm(`, `prompt(`, `location.reload()`, `window.open(`, `showDirectoryPicker(` or download in these files needs its counterpart there.
+- These files must keep working on the web exactly as before. Nothing app-specific goes into them; behaviour that exists only in the app lives in the app project.
+
 ## Shared modules
 
 - `design-system/` — `tokens.css` (editorial dark palette, amber accent, Fraunces + Inter + JetBrains Mono, 1440 px container, legacy DayNight aliases), `app-shell.css` (nav, buttons, inputs, custom dropdown, tables, info-notes, toast), `apps-list.css` (index + apps only), `nav.js` (nav dropdowns, custom dropdown widget: `convertSelectsToDropdowns(selector)`, `syncCustomDropdown(id)`). Rules in skill `web-app-builder`.
