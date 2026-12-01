@@ -36,10 +36,11 @@
             margin-bottom: 50px;
         }
 
+        /* Sedm kroků (od 1. 12. 2026) se musí vejít na jeden řádek i v okně desktopové aplikace, proto menší mezery */
         .step-indicator {
             display: flex;
             justify-content: center;
-            gap: 20px;
+            gap: 10px;
             margin-bottom: 20px;
             flex-wrap: wrap;
         }
@@ -63,7 +64,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 12px 24px;
+            padding: 12px 14px;
             background: var(--bg-surface);
             border-radius: 12px;
             color: var(--text-secondary);
@@ -91,6 +92,11 @@
 
         .step.step-locked {
             cursor: not-allowed;
+        }
+
+        /* Krok, který pro vybranou skupinu neplatí (Stav u pozemků a u souboru nemovitostí) */
+        .step[hidden] {
+            display: none;
         }
 
         .step-number {
@@ -165,7 +171,8 @@
         }
 
         /* Property Type Cards */
-        /* 10 typů = mřížka 5 × 2; na užších oknech 2 sloupce (pod 1180 px by 5 karet bylo moc úzkých) */
+        /* Karty průvodce (skupiny, typy, stavy): mřížka o 5 sloupcích; na užších oknech 2 sloupce
+           (pod 1180 px by 5 karet bylo moc úzkých). Skupiny (4) a pozemky (3) mají vlastní počet sloupců níže. */
         .property-type-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -291,7 +298,7 @@
             color: var(--text-mute);
         }
 
-        /* Krok 4 — označení jednotlivých nemovitostí (jen při počtu 2+) */
+        /* Krok Podklady — označení jednotlivých nemovitostí (jen při počtu 2+) */
         .property-labels {
             margin-bottom: 28px;
             padding: 20px 24px 4px;
@@ -310,6 +317,87 @@
             margin: 0 0 16px;
             font-size: 13px;
             color: var(--text-mute);
+        }
+
+        /* Průvodce od 1. 12. 2026 (skupina → typ → stav). Mřížky s méně kartami vyplní celou šířku;
+           pod 1181 px platí obecná pravidla .property-type-grid (2 sloupce, pak 1). */
+        @media (min-width: 1181px) {
+            .property-type-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .property-type-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        .property-type-grid[hidden] {
+            display: none;
+        }
+
+        /* Krok Typ: otázka vlevo, počet nemovitostí vpravo nad kartami (karta po kliknutí rovnou pokračuje dál) */
+        .kind-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px 28px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .kind-head h3 {
+            margin: 6px 0 0;
+        }
+
+        .kind-head .property-count {
+            margin-right: 0;
+            align-items: flex-end;
+        }
+
+        .property-count .segmented button[hidden] {
+            display: none;
+        }
+
+        /* Krok Podklady: sbalená část „Doplnit údaje ručně" (dřívější samostatný krok Údaje) */
+        .collapsible-content.manual-form {
+            display: block;
+            padding: 6px 24px 10px;
+        }
+
+        .collapsible-content.manual-form.hidden {
+            display: none;
+        }
+
+        .collapsible-hint {
+            margin-left: 12px;
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--text-mute);
+        }
+
+        /* Šipky sbalených částí kroku Podklady: zavřeno ukazuje doprava, otevřeno dolů */
+        #manualSectionHeader svg,
+        #step5 .preview-toggle svg {
+            transform: rotate(90deg);
+        }
+
+        #manualSectionHeader.collapsed svg,
+        #step5 .preview-toggle.collapsed svg {
+            transform: rotate(0deg);
+        }
+
+        /* Zaškrtávátko se u dvouřádkového popisku podkladu nesmí zmenšit */
+        .checkbox-item input[type="checkbox"] {
+            flex-shrink: 0;
+        }
+
+        .manual-form-note {
+            margin: 0 0 18px;
+            font-size: 13px;
+            color: var(--text-mute);
+        }
+
+        #kindNoteBox {
+            margin-bottom: 28px;
+        }
+
+        #kindNoteBox textarea {
+            min-height: 84px;
         }
 
         /* Forms - overrides for this app */
@@ -1023,7 +1111,7 @@
             justify-content: flex-end;
         }
 
-        /* Banner zobrazený v kroku 6 (AI valuace), když user pracuje s načteným uloženým případem.
+        /* Banner zobrazený v kroku Srovnání, když user pracuje s načteným uloženým případem.
            Pomáhá orientaci — Martin vidí, který uložený záznam doplňuje a nepřepíše omylem jiný. */
         .loaded-case-banner {
             padding: 12px 16px;
@@ -1239,12 +1327,16 @@
             }
 
             .step-indicator {
-                gap: 10px;
+                gap: 8px;
             }
 
             .step {
-                padding: 10px 16px;
+                padding: 10px 12px;
                 font-size: 14px;
+            }
+
+            .kind-head .property-count {
+                align-items: flex-start;
             }
 
             .step-number {
@@ -2305,9 +2397,9 @@
 
 <div class="app-head">
   <div class="app-head-left">
-    <div class="eyebrow">Osobní · AI valuace</div>
+    <div class="eyebrow">Osobní · AI ocenění</div>
     <h1 class="app-title" onclick="startNewValuation()" style="cursor:pointer" title="Začít nové ocenění">R-E Prompt <em>Generator</em></h1>
-    <p class="app-sub">AI ocenění nemovitostí pro zajištění úvěru: nestranná tržní hodnota a upozornění na rizika. Průvodce v šesti krocích.</p>
+    <p class="app-sub">AI ocenění nemovitostí pro zajištění úvěru: nestranná tržní hodnota a upozornění na rizika. Průvodce krok za krokem.</p>
   </div>
   <div class="app-actions">
     <button type="button" class="btn btn-secondary btn-sm" onclick="startNewValuation()">Nové ocenění</button>
@@ -2319,39 +2411,45 @@
         <!-- Step Indicator with Progress Bar -->
         <div class="step-indicator-wrapper">
             <div class="progress-bar">
-                <div class="progress-fill" id="progressFill" style="width: 20%;"></div>
+                <div class="progress-fill" id="progressFill" style="width: 14%;"></div>
             </div>
+            <!-- Kroky mají pevná čísla v data-step (STEP ve skriptu). Zobrazené číslo dopočítá updateStepIndicator:
+                 krok Stav se u pozemků a u souboru nemovitostí skryje a další kroky se přečíslují. -->
             <div class="step-indicator">
                 <div class="step active" data-step="1" role="button" tabindex="0" onclick="goToStep(1)" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); goToStep(1);}">
                     <div class="step-number">1</div>
-                    <span>Typ</span>
+                    <span>Skupina</span>
                 </div>
                 <div class="step" data-step="2" role="button" tabindex="0" onclick="goToStep(2)" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); goToStep(2);}">
                     <div class="step-number">2</div>
-                    <span>Účel</span>
+                    <span>Typ</span>
                 </div>
                 <div class="step" data-step="3" role="button" tabindex="0" onclick="goToStep(3)" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); goToStep(3);}">
                     <div class="step-number">3</div>
-                    <span>Vstupy</span>
+                    <span>Stav</span>
                 </div>
                 <div class="step" data-step="4" role="button" tabindex="0" onclick="goToStep(4)" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); goToStep(4);}">
                     <div class="step-number">4</div>
-                    <span>Údaje</span>
+                    <span>Účel</span>
                 </div>
-                <div class="step step-locked" data-step="5">
+                <div class="step" data-step="5" role="button" tabindex="0" onclick="goToStep(5)" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); goToStep(5);}">
                     <div class="step-number">5</div>
-                    <span>Prompt</span>
-                    <svg class="step-lock-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>
+                    <span>Podklady</span>
                 </div>
                 <div class="step step-locked" data-step="6">
                     <div class="step-number">6</div>
+                    <span>Zadání</span>
+                    <svg class="step-lock-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>
+                </div>
+                <div class="step step-locked" data-step="7">
+                    <div class="step-number">7</div>
                     <span>Srovnání</span>
                     <svg class="step-lock-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 016 0v2"/></svg>
                 </div>
             </div>
         </div>
 
-        <!-- STEP 1 -->
+        <!-- KROK 1: SKUPINA (karty vykresluje renderGroupGrid) -->
         <div class="section active" id="step1">
             <div class="resume-bar" id="resumeBar" hidden>
                 <div class="resume-bar-text">
@@ -2363,103 +2461,12 @@
                     <button type="button" class="btn btn-secondary btn-sm" onclick="discardResume()">Zahodit</button>
                 </div>
             </div>
-            <div class="property-type-grid">
-                <div class="property-type-card" onclick="selectPropertyType('land')" role="button" tabindex="0" aria-label="Vybrat typ: Pozemek" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('land');}">
-                    <div class="property-icon">
-                        <!-- Parcela s bodem na mapě -->
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19.8 17H29l-6 8H3l6-8h3.2"/><path d="M16 21.5C13.6 18.3 11 14.4 11 9a5 5 0 0 1 10 0c0 5.4-2.6 9.3-5 12.5z"/><circle cx="16" cy="9" r="1.9"/></svg>
-                    </div>
-                    <h3>Pozemek</h3>
-                    <p>Stavební parcela nebo developerský projekt</p>
-                </div>
-                <div class="property-type-card" onclick="selectPropertyType('apartment')" role="button" tabindex="0" aria-label="Vybrat typ: Byt" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('apartment');}">
-                    <div class="property-icon">
-                        <!-- Půdorys bytu se dveřmi -->
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="20" rx="1.5"/><path d="M13 6v20M13 17h6M23 17h4M23 17v-4M5 14h4"/><path d="M19 17a4 4 0 0 1 4-4"/></svg>
-                    </div>
-                    <h3>Byt</h3>
-                    <p>Bytová jednotka</p>
-                </div>
-                <div class="property-type-card" onclick="selectPropertyType('house')" role="button" tabindex="0" aria-label="Vybrat typ: Rodinný dům" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('house');}">
-                    <div class="property-icon">
-                        <!-- Dům se sedlovou střechou a komínem -->
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 15.5 16 5l12.5 10.5"/><path d="M7 12.6V27h18V12.6"/><path d="M13.5 27v-6.5h5V27"/><path d="M21 9.2V5.5h2.5v5.8"/></svg>
-                    </div>
-                    <h3>Rodinný dům</h3>
-                    <p>Samostatný dům s pozemkem</p>
-                </div>
-                <div class="property-type-card" onclick="selectPropertyType('commercial')" role="button" tabindex="0" aria-label="Vybrat typ: Komerční objekt" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('commercial');}">
-                    <div class="property-icon">
-                        <!-- Kancelářská budova s nižším křídlem -->
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 27h25"/><path d="M6 27V6a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v21"/><path d="M18 13h7a1 1 0 0 1 1 1v13"/><path d="M9 9.5h6M9 13.5h6M9 17.5h6M9 21.5h6M21 17.5h2M21 21.5h2"/></svg>
-                    </div>
-                    <h3>Komerční objekt</h3>
-                    <p>Kanceláře, sklady, retail</p>
-                </div>
-                <div class="property-type-card" onclick="selectPropertyType('mixed_use')" role="button" tabindex="0" aria-label="Vybrat typ: Polyfunkční dům" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('mixed_use');}">
-                    <div class="property-icon">
-                        <!-- Dům s obchodem v přízemí (markýza) -->
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 27h25"/><path d="M6.5 27V7a1 1 0 0 1 1-1h17a1 1 0 0 1 1 1v20"/><path d="M10 10h2.5M14.75 10h2.5M19.5 10h2.5M10 14h2.5M14.75 14h2.5M19.5 14h2.5"/><path d="M5.5 17.5h21v2a2.1 2.1 0 0 1-4.2 0a2.1 2.1 0 0 1-4.2 0a2.1 2.1 0 0 1-4.2 0a2.1 2.1 0 0 1-4.2 0a2.1 2.1 0 0 1-4.2 0z"/><path d="M13.5 27v-4h5v4"/></svg>
-                    </div>
-                    <h3>Polyfunkční dům</h3>
-                    <p>Bydlení + komerční prostor</p>
-                </div>
-                <div class="property-type-card" onclick="selectPropertyType('recreation')" role="button" tabindex="0" aria-label="Vybrat typ: Rekreační objekt" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('recreation');}">
-                    <div class="property-icon">
-                        <!-- Chata (A-frame) a smrk -->
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2.5 27h27"/><path d="M3.5 27 12 9.5 20.5 27"/><circle cx="12" cy="16.5" r="1.5"/><path d="M10.25 27v-4.5h3.5V27"/><path d="M25 9.5 21.6 15h1.7l-2.7 6h8.8l-2.7-6h1.7z"/><path d="M25 21v6"/></svg>
-                    </div>
-                    <h3>Rekreační objekt</h3>
-                    <p>Chata, chalupa, rekreační dům</p>
-                </div>
-                <div class="property-type-card" onclick="selectPropertyType('apartment_building')" role="button" tabindex="0" aria-label="Vybrat typ: Bytový dům" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('apartment_building');}">
-                    <div class="property-icon">
-                        <!-- Činžovní dům s okny ve třech patrech -->
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 27h25"/><path d="M6.5 27V6a1 1 0 0 1 1-1h17a1 1 0 0 1 1 1v21"/><path d="M9.5 8.5h3v3h-3zM14.5 8.5h3v3h-3zM19.5 8.5h3v3h-3zM9.5 13.5h3v3h-3zM14.5 13.5h3v3h-3zM19.5 13.5h3v3h-3z"/><path d="M13.5 27v-6h5v6"/></svg>
-                    </div>
-                    <h3>Bytový dům</h3>
-                    <p>Celý bytový dům jako investice</p>
-                </div>
-                <div class="property-type-card" onclick="selectPropertyType('industrial')" role="button" tabindex="0" aria-label="Vybrat typ: Průmyslový objekt" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('industrial');}">
-                    <div class="property-icon">
-                        <!-- Hala se šedovou střechou a komínem -->
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2.5 27h27"/><path d="M3.5 27V16l6-4v4l6-4v4l6-4v15"/><path d="M21.5 27V6h4v21M21.5 9.5h4"/><path d="M7 27v-5h5v5M15 22h3"/></svg>
-                    </div>
-                    <h3>Průmyslový objekt</h3>
-                    <p>Výrobní haly, logistické areály</p>
-                </div>
-                <div class="property-type-card" onclick="selectPropertyType('under_construction')" role="button" tabindex="0" aria-label="Vybrat typ: Rozestavěný projekt" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('under_construction');}">
-                    <div class="property-icon">
-                        <!-- Jeřáb nad rozestavěnou konstrukcí -->
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2.5 27h27"/><path d="M8 27V4.5M3.5 8.5H28M3.5 8.5 8 4.5l14 4"/><path d="M8 8.5h3v3H8"/><path d="M24 8.5V15a1.5 1.5 0 0 1-3 0"/><path d="M13 27v-8.5M20 27v-8.5M27 27v-8.5M13 18.5h14M13 23h14"/></svg>
-                    </div>
-                    <h3>Rozestavěný projekt</h3>
-                    <p>Nedokončené domy a stavby</p>
-                </div>
-                <div class="property-type-card" onclick="selectPropertyType('hotel')" role="button" tabindex="0" aria-label="Vybrat typ: Hotel" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('hotel');}">
-                    <div class="property-icon">
-                        <!-- Hotel se znakem H a markýzou nad vchodem -->
-                        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 27h25"/><path d="M7 27V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v20"/><path d="M13.5 9.5v5M18.5 9.5v5M13.5 12h5"/><path d="M10 18.5h2.5M14.75 18.5h2.5M19.5 18.5h2.5"/><path d="M10.5 22.5h11M12.5 27v-4.5M19.5 27v-4.5"/></svg>
-                    </div>
-                    <h3>Hotel</h3>
-                    <p>Hotely, penziony, aparthotely</p>
-                </div>
+            <div class="inputs-section">
+                <h3>Co oceňujete?</h3>
+                <div class="property-type-grid cols-4" id="groupGrid"></div>
             </div>
 
             <div class="buttons">
-                <div class="property-count">
-                    <div class="property-count-row">
-                        <span class="property-count-label" id="propertyCountLabel">Počet nemovitostí</span>
-                        <div class="segmented" role="group" aria-labelledby="propertyCountLabel">
-                            <button type="button" class="active" data-count="1" aria-pressed="true" onclick="selectPropertyCount(1)">1</button>
-                            <button type="button" data-count="2" aria-pressed="false" onclick="selectPropertyCount(2)">2</button>
-                            <button type="button" data-count="3" aria-pressed="false" onclick="selectPropertyCount(3)">3</button>
-                            <button type="button" data-count="4" aria-pressed="false" onclick="selectPropertyCount(4)">4</button>
-                            <button type="button" data-count="5" aria-pressed="false" onclick="selectPropertyCount(5)">5</button>
-                        </div>
-                    </div>
-                    <span class="property-count-hint">Víc nemovitostí stejného typu najednou — AI ocení každou zvlášť a sečte je.</span>
-                </div>
                 <button class="btn btn-primary" onclick="nextStep()" id="step1Next" disabled>
                     Pokračovat
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" style="margin-left: 6px; vertical-align: middle;">
@@ -2499,35 +2506,29 @@
             </div>
         </div>
 
-        <!-- STEP 2: ÚČEL (Purpose) -->
+        <!-- KROK 2: TYP (karty podle skupiny vykresluje renderKindGrid) -->
         <div class="section" id="step2">
             <div class="inputs-section">
-                <h3>Vyberte účel financování:</h3>
-                <div class="purpose-grid">
-                    <div class="property-type-card purpose-card" onclick="selectLoanPurpose('general')" role="button" tabindex="0" aria-label="Vybrat účel: Bezúčelový" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectLoanPurpose('general');}">
-                        <div class="property-icon">
-                            <!-- Štít s fajfkou — standardní ocenění / bezpečnost -->
-                            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 26 7.5V15c0 6-4.2 10.5-10 13-5.8-2.5-10-7-10-13V7.5z"/><path d="m11.5 15.8 3.1 3.1 5.9-5.9"/></svg>
+                <div class="kind-head">
+                    <h3 id="kindHeading">Jaký typ nemovitosti?</h3>
+                    <div class="property-count">
+                        <div class="property-count-row">
+                            <span class="property-count-label" id="propertyCountLabel">Počet nemovitostí</span>
+                            <div class="segmented" role="group" aria-labelledby="propertyCountLabel">
+                                <button type="button" class="active" data-count="1" aria-pressed="true" onclick="selectPropertyCount(1)">1</button>
+                                <button type="button" data-count="2" aria-pressed="false" onclick="selectPropertyCount(2)">2</button>
+                                <button type="button" data-count="3" aria-pressed="false" onclick="selectPropertyCount(3)">3</button>
+                                <button type="button" data-count="4" aria-pressed="false" onclick="selectPropertyCount(4)">4</button>
+                                <button type="button" data-count="5" aria-pressed="false" onclick="selectPropertyCount(5)">5</button>
+                            </div>
                         </div>
-                        <h3>Bezúčelový</h3>
-                        <p>Standardní ocenění bez speciálních podmínek</p>
+                        <span class="property-count-hint" id="propertyCountHint">Víc nemovitostí stejného typu najednou: AI ocení každou zvlášť a sečte je.</span>
                     </div>
-                    <div class="property-type-card purpose-card" onclick="selectLoanPurpose('refinancing')" role="button" tabindex="0" aria-label="Vybrat účel: Refinancování" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectLoanPurpose('refinancing');}">
-                        <div class="property-icon">
-                            <!-- Cyklické šipky — refinancování / obměna dluhu -->
-                            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6.55 15A9.5 9.5 0 0 1 22.72 9.28"/><path d="M18.72 9.28h4v-4"/><path d="M25.45 17A9.5 9.5 0 0 1 9.28 22.72"/><path d="M13.28 22.72h-4v4"/></svg>
-                        </div>
-                        <h3>Refinancování</h3>
-                        <p>Vyplacení stávajícího věřitele, nové financování</p>
-                    </div>
-                    <div class="property-type-card purpose-card" onclick="selectLoanPurpose('acquisition')" role="button" tabindex="0" aria-label="Vybrat účel: Akvizice" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectLoanPurpose('acquisition');}">
-                        <div class="property-icon">
-                            <!-- Klíč — akvizice / pořízení nemovitosti -->
-                            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="16" r="5.5"/><circle cx="10" cy="16" r="1.6"/><path d="M15.5 16H28M23.5 16v3.5M27.5 16v4.5"/></svg>
-                        </div>
-                        <h3>Akvizice</h3>
-                        <p>Pořízení nemovitosti, ověření kupní ceny</p>
-                    </div>
+                </div>
+                <div class="property-type-grid" id="kindGrid"></div>
+                <div class="info-box" id="portfolioNote" hidden>
+                    <strong>Soubor různých nemovitostí</strong>
+                    Typ a stav každé nemovitosti určí AI z podkladů. Označení jednotlivých nemovitostí můžete doplnit v kroku Podklady.
                 </div>
             </div>
 
@@ -2547,26 +2548,13 @@
             </div>
         </div>
 
-        <!-- STEP 3 (formerly STEP 2) -->
+        <!-- KROK 3: STAV (jen u staveb; karty vykresluje renderStateGrid) -->
         <div class="section" id="step3">
             <div class="inputs-section">
-                <h3>Dostupné materiály a podklady:</h3>
-                <div class="checkbox-grid" id="inputsGrid"></div>
-                <div class="info-box">
-                    <strong>Pro zástavní ocenění doporučujeme:</strong> Znalecký posudek, List vlastnictví (LV) a parcelní číslo. Čím více podkladů, tím přesnější valuace.
-                </div>
-
-                <!-- Live Preview -->
-                <div class="preview-toggle" onclick="togglePreview(this)">
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
-                        <path d="M6 2l6 6-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Náhled promptu</span>
-                </div>
-                <div class="preview-panel" id="previewPanel2">
-                    <div id="previewContent2">Náhled se zobrazí, jakmile vyplníte údaje...</div>
-                </div>
+                <h3>V jakém je stavu?</h3>
+                <div class="property-type-grid" id="stateGrid"></div>
             </div>
+
             <div class="buttons">
                 <button class="btn btn-secondary" onclick="prevStep()">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" style="margin-right: 6px; vertical-align: middle;">
@@ -2574,7 +2562,7 @@
                     </svg>
                     Zpět
                 </button>
-                <button class="btn btn-primary" onclick="nextStep()">
+                <button class="btn btn-primary" onclick="nextStep()" id="step3Next" disabled>
                     Pokračovat
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" style="margin-left: 6px; vertical-align: middle;">
                         <path d="M6 2l6 6-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2583,21 +2571,89 @@
             </div>
         </div>
 
-        <!-- STEP 4 (formerly STEP 3) -->
+        <!-- KROK 4: ÚČEL -->
         <div class="section" id="step4">
             <div class="inputs-section">
-                <h3>Vyplňte dostupné údaje:</h3>
-                <div id="detailForm"></div>
+                <h3>Jaký je účel financování?</h3>
+                <div class="purpose-grid">
+                    <div class="property-type-card purpose-card" data-purpose="general" onclick="selectLoanPurpose('general')" role="button" tabindex="0" aria-label="Vybrat účel: Bezúčelový" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectLoanPurpose('general');}">
+                        <div class="property-icon">
+                            <!-- Štít s fajfkou — standardní ocenění / bezpečnost -->
+                            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 26 7.5V15c0 6-4.2 10.5-10 13-5.8-2.5-10-7-10-13V7.5z"/><path d="m11.5 15.8 3.1 3.1 5.9-5.9"/></svg>
+                        </div>
+                        <h3>Bezúčelový</h3>
+                        <p>Standardní ocenění bez speciálních podmínek</p>
+                    </div>
+                    <div class="property-type-card purpose-card" data-purpose="refinancing" onclick="selectLoanPurpose('refinancing')" role="button" tabindex="0" aria-label="Vybrat účel: Refinancování" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectLoanPurpose('refinancing');}">
+                        <div class="property-icon">
+                            <!-- Cyklické šipky — refinancování / obměna dluhu -->
+                            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6.55 15A9.5 9.5 0 0 1 22.72 9.28"/><path d="M18.72 9.28h4v-4"/><path d="M25.45 17A9.5 9.5 0 0 1 9.28 22.72"/><path d="M13.28 22.72h-4v4"/></svg>
+                        </div>
+                        <h3>Refinancování</h3>
+                        <p>Vyplacení stávajícího věřitele, nové financování</p>
+                    </div>
+                    <div class="property-type-card purpose-card" data-purpose="acquisition" onclick="selectLoanPurpose('acquisition')" role="button" tabindex="0" aria-label="Vybrat účel: Akvizice" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectLoanPurpose('acquisition');}">
+                        <div class="property-icon">
+                            <!-- Klíč — akvizice / pořízení nemovitosti -->
+                            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="16" r="5.5"/><circle cx="10" cy="16" r="1.6"/><path d="M15.5 16H28M23.5 16v3.5M27.5 16v4.5"/></svg>
+                        </div>
+                        <h3>Akvizice</h3>
+                        <p>Pořízení nemovitosti, ověření kupní ceny</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn btn-secondary" onclick="prevStep()">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" style="margin-right: 6px; vertical-align: middle;">
+                        <path d="M10 2L4 8l6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Zpět
+                </button>
+                <button class="btn btn-primary" onclick="nextStep()" id="step4Next" disabled>
+                    Pokračovat
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" style="margin-left: 6px; vertical-align: middle;">
+                        <path d="M6 2l6 6-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- KROK 5: PODKLADY (dřívější kroky Vstupy a Údaje; údaje jsou sbalené pod „Doplnit údaje ručně") -->
+        <div class="section" id="step5">
+            <div class="inputs-section">
+                <div id="propertyLabelsBox"></div>
+                <div class="form-group" id="kindNoteBox" hidden>
+                    <label for="kindNote">Popis objektu</label>
+                    <textarea id="kindNote" placeholder="např. autoservis s prodejnou, čerpací stanice, zemědělský areál, sportovní hala…" oninput="kindNoteUpdated()"></textarea>
+                </div>
+                <h3>Které podklady přikládáte?</h3>
+                <div class="checkbox-grid" id="inputsGrid"></div>
+                <div class="info-box">
+                    <strong>Doporučené podklady:</strong> znalecký posudek nebo odhad, list vlastnictví (LV) a fotografie. Údaje o nemovitosti si AI přečte z nich, ručně je doplňovat nemusíte.
+                </div>
+
+                <div class="collapsible-section" id="manualSection">
+                    <div class="collapsible-header collapsed" id="manualSectionHeader" onclick="toggleCollapsible(event)">
+                        <span>Doplnit údaje ručně<span class="collapsible-hint">nepovinné</span></span>
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+                            <path d="M6 2l6 6-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="collapsible-content manual-form hidden" id="manualSectionBody">
+                        <div id="detailForm"></div>
+                    </div>
+                </div>
 
                 <!-- Live Preview -->
-                <div class="preview-toggle" onclick="togglePreview(this)">
+                <div class="preview-toggle collapsed" onclick="togglePreview(this)">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
                         <path d="M6 2l6 6-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                    <span>Náhled promptu</span>
+                    <span>Náhled zadání</span>
                 </div>
-                <div class="preview-panel" id="previewPanel3">
-                    <div id="previewContent3">Náhled se zobrazí, jakmile vyplníte údaje...</div>
+                <div class="preview-panel" id="previewPanel">
+                    <div id="previewContent">Náhled se zobrazí, jakmile vyberete typ nemovitosti...</div>
                 </div>
             </div>
             <div class="buttons">
@@ -2608,7 +2664,7 @@
                     Zpět
                 </button>
                 <button class="btn btn-primary" onclick="generatePrompt()">
-                    Vygenerovat AI Prompt
+                    Vytvořit zadání
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" style="margin-left: 6px; vertical-align: middle;">
                         <path d="M6 2l6 6-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
@@ -2616,13 +2672,13 @@
             </div>
         </div>
 
-        <!-- STEP 5 (formerly STEP 4) -->
-        <div class="section" id="step5">
+        <!-- KROK 6: ZADÁNÍ -->
+        <div class="section" id="step6">
             <div class="result-section">
-                <h2>AI prompt pro ocenění nemovitosti</h2>
+                <h2>Zadání pro AI</h2>
 
                 <div class="info-box">
-                    <strong>Návod:</strong> Zkopírujte tento prompt a vložte ho do ChatGPT a Claude spolu s podklady. AI odhadne tržní hodnotu nemovitosti a upozorní na rizika.
+                    <strong>Návod:</strong> Zkopírujte zadání a vložte ho do ChatGPT a Claude spolu s podklady. AI odhadne tržní hodnotu nemovitosti a upozorní na rizika.
                 </div>
 
                 <div class="prompt-output" id="promptText"></div>
@@ -2693,9 +2749,9 @@
             </div>
         </div>
 
-        <!-- STEP 6 (formerly STEP 5) -->
-        <div class="section" id="step6">
-            <h2>Srovnání AI valuací</h2>
+        <!-- KROK 7: SROVNÁNÍ -->
+        <div class="section" id="step7">
+            <h2>Srovnání výsledků AI</h2>
 
             <div class="property-summary" id="propertySummary"></div>
 
@@ -2834,37 +2890,32 @@
         </div>
     </div>
 
-    <!-- Validation Modal -->
-    <div class="modal-overlay" id="validationModal">
-        <div class="modal-content">
-            <h3>⚠️ Chybí důležité údaje</h3>
-            <p>Pro kvalitní valuaci doporučujeme vyplnit následující pole:</p>
-            <div class="missing-fields">
-                <strong>Chybějící pole:</strong>
-                <ul id="missingFieldsList"></ul>
-            </div>
-            <p style="font-size: 13px; color: var(--text-secondary);">
-                Můžete pokračovat i bez těchto údajů, ale AI valuace bude méně přesná.
-            </p>
-            <div class="modal-buttons">
-                <button class="btn-close" onclick="closeValidationModal()">Vyplnit údaje</button>
-                <button class="btn btn-secondary" onclick="continueAnyway()">Pokračovat i tak</button>
-            </div>
-        </div>
-    </div>
+    <!-- Okno „Chybí důležité údaje" tu bylo do 1. 12. 2026. Údaje formuláře jsou od té doby nepovinné
+         (bývají v přiložených dokumentech), proto se na ně nástroj už neptá. -->
 
     <script src="profilend-auth.js"></script>
     <script src="google-drive-sync.js"></script>
     <script>
+        // Kroky průvodce (od 1. 12. 2026). Čísla jsou pevná — odpovídají id sekcí step1 až step7 a data-step v liště.
+        // Krok Stav se u pozemků a u souboru nemovitostí přeskakuje (activeSteps).
+        const STEP = { GROUP: 1, KIND: 2, STATE: 3, PURPOSE: 4, INPUTS: 5, PROMPT: 6, COMPARE: 7 };
+        const LAST_STEP = 7;
         let currentStep = 1;
+        // Vnitřní typ = „motor": podle něj se volí metodika zadání, formulář a podklady (propertyConfigs).
+        // Uživatel ho nevybírá přímo — odvozuje se ze skupiny, typu a stavu (engineFor).
         let propertyType = '';
+        let propertyGroup = '';   // skupina z kroku 1 (PROPERTY_GROUPS)
+        let propertyKind = '';    // typ z kroku 2 (PROPERTY_KINDS)
+        let propertyState = '';   // stav stavby z kroku 3 (PROPERTY_STATES); prázdný u pozemků a u souboru
+        let kindNote = '';        // popis objektu u typu „Jiný objekt"
         let loanPurpose = '';
         let selectedInputs = [];
         let formData = {};
-        // Víc nemovitostí stejného typu v jednom ocenění (krok 1) — AI ocení každou zvlášť a sečte je
+        // Víc nemovitostí v jednom ocenění (krok Typ) — AI ocení každou zvlášť a sečte je.
+        // Stejného typu (např. 3× rodinný dům), nebo různých typů (skupina Soubor nemovitostí, nejméně 2).
         const MAX_PROPERTY_COUNT = 5;
         let propertyCount = 1;
-        let propertyLabels = []; // označení / adresy z kroku 4, index 0 = nemovitost 1
+        let propertyLabels = []; // označení / adresy z kroku Podklady, index 0 = nemovitost 1
         // Archiv uložených ocenění: seznam v localStorage má max 50 položek (místo v prohlížeči je pro celý web
         // jen pár MB); nejstarší se nemažou, ale přesouvají do archivu v IndexedDB a na Google Drive (26. 10. 2026)
         const MAX_ACTIVE_VALUATIONS = 50;
@@ -2880,7 +2931,7 @@
         let filterPropertyType = '';
         let editingId = null; // ID načteného case (loadSavedValuation); null = fresh, nový case
         // Rozdělané ocenění tohoto okna — viz loadState / saveState (deklarace tady: loadState běží už při startu skriptu)
-        const STEP_NAMES = ['Typ', 'Účel', 'Vstupy', 'Údaje', 'Prompt', 'Srovnání'];
+        const STEP_NAMES = ['Skupina', 'Typ', 'Stav', 'Účel', 'Podklady', 'Zadání', 'Srovnání'];
         let pendingResume = null;    // uložený stav, který čeká na Pokračovat / Zahodit
         let savedContentKey = null;  // otisk obsahu při posledním uložení nebo načtení uloženého ocenění
         let safetyCoefficients = {
@@ -2900,7 +2951,7 @@
             claude: null,
             gemini: null
         };
-        // Výběr AI do e-mailu k prověření (zaškrtávátka „Do e-mailu" v kroku 6) — jen v paměti,
+        // Výběr AI do e-mailu k prověření (zaškrtávátka „Do e-mailu" v kroku Srovnání) — jen v paměti,
         // nemění aiParsedData, srovnávací tabulku ani uložené ocenění
         let emailIncluded = { chatgpt: true, claude: true, gemini: true };
         // AI, se kterými se oceňuje. Gemini vyřazen 12. 10. 2026 (výstupy byly mimo) — klíč gemini
@@ -2961,12 +3012,28 @@
             return n ? new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 0 }).format(n) + ' %' : '—';
         }
 
-        // Podklady společné pro všechny typy (krok 3) — popisky i pro prompt a obrázek ocenění
+        // Podklady společné pro všechny typy (krok Podklady) — popisky i pro zadání a obrázek ocenění
         const GLOBAL_INPUTS = [
             { id: 'cenova_mapa', label: 'Cenová mapa CUZK', icon: '◆' },
-            { id: 'reas_prodeje', label: 'Výpis prodejů z REAS', icon: '◆' }
+            { id: 'reas_prodeje', label: 'Výpis prodejů z REAS', icon: '◆' },
+            { id: 'drivejsi_prodej', label: 'Doklad o dřívějším prodeji', icon: '◆' }
         ];
-        const GLOBAL_INPUT_LABELS = Object.fromEntries(GLOBAL_INPUTS.map(i => [i.id, i.label]));
+        // Podklady podle stavu stavby (krok Stav). Stav „rozestavěná novostavba" má vlastní podklady v motoru
+        // under_construction. Identifikátory se nesmí krýt s podklady motorů (stavebni_povoleni = u domu kolaudace).
+        const STATE_INPUTS = {
+            before_renovation: [
+                { id: 'rozpocet_rekonstrukce', label: 'Rozpočet rekonstrukce', icon: '◆' }
+            ],
+            in_renovation: [
+                { id: 'rozpocet_rekonstrukce', label: 'Rozpočet rekonstrukce', icon: '◆' },
+                { id: 'povoleni_rekonstrukce', label: 'Povolení rekonstrukce', icon: '◆' },
+                { id: 'soupis_rekonstrukce', label: 'Soupis provedených prací', icon: '◆' }
+            ],
+            derelict: [
+                { id: 'staticky_posudek', label: 'Statický posudek', icon: '◆' },
+                { id: 'rozhodnuti_odstraneni', label: 'Rozhodnutí o odstranění stavby', icon: '◆' }
+            ]
+        };
 
         const propertyConfigs = {
             land: {
@@ -3261,10 +3328,224 @@
                     rok_stavby: { type: 'number', label: 'Rok stavby / poslední rekonstrukce', placeholder: 'např. 2012', min: 1800, max: 2026 },
                     dodatecne_info: { type: 'textarea', label: 'Dodatečné informace', placeholder: 'Provozovatel a délka smlouvy, sezónnost, restaurace / wellness / konference, parkování, stav vybavení, plánované investice, hodnocení hostů...' }
                 }
+            },
+            // Soubor různých nemovitostí (od 1. 12. 2026) — typ a stav každé nemovitosti určí AI z podkladů
+            portfolio: {
+                name: 'Soubor nemovitostí',
+                inputs: [
+                    { id: 'znalecky_posudek', label: 'Znalecké posudky / odhady', icon: '◆' },
+                    { id: 'lv', label: 'Listy vlastnictví (LV)', icon: '◆' },
+                    { id: 'seznam_nemovitosti', label: 'Seznam nemovitostí s adresami', icon: '◆' },
+                    { id: 'fotografie', label: 'Fotografie', icon: '◆' },
+                    { id: 'pudorys', label: 'Půdorysy', icon: '◆' },
+                    { id: 'najemni_smlouvy', label: 'Nájemní smlouvy', icon: '◆' },
+                    { id: 'uzemni_plan', label: 'Územní plán', icon: '◆' },
+                    { id: 'stavebni_povoleni', label: 'Stavební povolení / kolaudace', icon: '◆' }
+                ],
+                fields: {
+                    adresa: { type: 'text', label: 'Lokalita souboru', placeholder: 'např. Černošice a okolí' },
+                    dodatecne_info: { type: 'textarea', label: 'Dodatečné informace', placeholder: 'Co k sobě patří a má se prodávat společně, nájemní vztahy, věcná břemena, záměry vlastníka...' }
+                }
             }
         };
 
+        // ===== Průvodce: skupina → typ → stav (od 1. 12. 2026) =====
+        // Uživatel vybírá skupinu, typ (propertyKind) a u staveb stav (propertyState). Vnitřní typ (propertyType)
+        // z nich odvodí engineFor: je to „motor" s metodikou zadání, formulářem a podklady (propertyConfigs výše).
+        // Rozestavěnost je stav, ne typ: stav „rozestavěná novostavba" přepne motor na under_construction.
+        // Samostatný typ má smysl jen tam, kde se mění způsob ocenění nebo výběr srovnání (Martin 1. 12. 2026).
+        const PROPERTY_GROUPS = {
+            residential: { name: 'Bydlení', desc: 'Byt, rodinný dům, dům s více byty, bytový dům, rekreační objekt', icon: 'house',
+                kinds: ['apartment', 'house', 'multi_house', 'apartment_building', 'recreation'] },
+            commercial: { name: 'Komerční a výnosové', desc: 'Kanceláře, obchod, sklad, výroba, hotel, ubytovna, polyfunkční dům', icon: 'commercial',
+                kinds: ['office', 'retail', 'logistics', 'production', 'hotel', 'hostel', 'mixed_use', 'nonres_unit', 'other'] },
+            land: { name: 'Pozemky', desc: 'Stavební pozemek, pozemek pro development, zemědělská půda a les', icon: 'land',
+                kinds: ['land_building', 'land_development', 'land_other'] },
+            portfolio: { name: 'Soubor nemovitostí', desc: 'Více nemovitostí různých typů v jednom ocenění', icon: 'portfolio',
+                kinds: ['portfolio'] }
+        };
+
+        // base = motor (klíč v propertyConfigs). hideFields = pole formuláře motoru, která typ už sám určuje.
+        // legacy = typy starších uložených ocenění (klíč = dřívější vnitřní typ); na kartách nejsou, ale ocenění
+        // se s nimi otevře, jmenuje a znovu sestaví jako dřív.
+        const PROPERTY_KINDS = {
+            apartment: { name: 'Byt', desc: 'Bytová jednotka', base: 'apartment', group: 'residential' },
+            house: { name: 'Rodinný dům', desc: 'Dům pro jednu rodinu, i řadový dům nebo dvojdům', base: 'house', group: 'residential' },
+            multi_house: { name: 'Dům s více byty', desc: 'Vícegenerační nebo městský dům', base: 'house', group: 'residential' },
+            apartment_building: { name: 'Bytový dům', desc: 'Celý bytový dům jako investice', base: 'apartment_building', group: 'residential' },
+            recreation: { name: 'Rekreační objekt', desc: 'Chata, chalupa, rekreační dům', base: 'recreation', group: 'residential' },
+            office: { name: 'Kanceláře', desc: 'Administrativní budova nebo její část', base: 'commercial', group: 'commercial', hideFields: ['typ_objektu'] },
+            retail: { name: 'Obchod a služby', desc: 'Prodejna, retail park, provozovna', base: 'commercial', group: 'commercial', hideFields: ['typ_objektu'] },
+            logistics: { name: 'Sklad a logistika', desc: 'Skladová hala, logistický areál', base: 'industrial', group: 'commercial' },
+            production: { name: 'Výroba a průmyslový areál', desc: 'Výrobní hala, dílny, areál', base: 'industrial', group: 'commercial' },
+            hotel: { name: 'Hotel a penzion', desc: 'Hotel, penzion, aparthotel', base: 'hotel', group: 'commercial' },
+            hostel: { name: 'Ubytovna', desc: 'Ubytování pracovníků, sociální ubytování', base: 'hotel', group: 'commercial', hideFields: ['typ_hotelu', 'kategorie'] },
+            mixed_use: { name: 'Polyfunkční dům', desc: 'Bydlení a komerční prostory', base: 'mixed_use', group: 'commercial' },
+            nonres_unit: { name: 'Nebytová jednotka', desc: 'Obchod, kancelář nebo ateliér v domě', base: 'commercial', group: 'commercial', hideFields: ['typ_objektu'] },
+            other: { name: 'Jiný objekt', desc: 'Popíšete ho v kroku Podklady', base: 'commercial', group: 'commercial', hideFields: ['typ_objektu'] },
+            land_building: { name: 'Stavební pozemek', desc: 'Parcela pro dům nebo menší stavbu', base: 'land', group: 'land' },
+            land_development: { name: 'Pozemek pro development', desc: 'Pozemek pro projekt bytů, domů nebo komerce', base: 'land', group: 'land', hideFields: ['developer_projekt'] },
+            land_other: { name: 'Zemědělská půda, les a ostatní', desc: 'Pozemky bez možnosti výstavby', base: 'land', group: 'land', hideFields: ['kzp', 'kpp', 'vyskova_hladina', 'developer_projekt', 'pocet_jednotek', 'gdv_ocekavane'] },
+            portfolio: { name: 'Soubor různých nemovitostí', desc: 'Více nemovitostí různých typů', base: 'portfolio', group: 'portfolio' },
+            land: { name: 'Pozemek', base: 'land', group: 'land', legacy: true },
+            commercial: { name: 'Komerční objekt', base: 'commercial', group: 'commercial', legacy: true },
+            industrial: { name: 'Průmyslový objekt', base: 'industrial', group: 'commercial', legacy: true },
+            under_construction: { name: 'Rozestavěný projekt', base: 'under_construction', group: 'residential', legacy: true }
+        };
+
+        const PROPERTY_STATES = {
+            finished: { name: 'Dokončená', desc: 'Hotová a užívaná, i po rekonstrukci' },
+            before_renovation: { name: 'Před rekonstrukcí', desc: 'Užívaná nebo užívatelná, potřebuje rekonstrukci' },
+            in_renovation: { name: 'V rekonstrukci', desc: 'Rekonstrukce probíhá nebo je přerušená' },
+            under_construction: { name: 'Rozestavěná novostavba', desc: 'Nová stavba před dokončením' },
+            derelict: { name: 'Neužívatelná nebo k demolici', desc: 'Havarijní stav, ruina, stavba k odstranění' }
+        };
+
+        // Ikony karet — line art 32 × 32 jako zbytek webu (obsah <svg>; styl dává .property-icon svg)
+        const CARD_ICONS = {
+            // Parcela s bodem na mapě
+            land: '<path d="M19.8 17H29l-6 8H3l6-8h3.2"/><path d="M16 21.5C13.6 18.3 11 14.4 11 9a5 5 0 0 1 10 0c0 5.4-2.6 9.3-5 12.5z"/><circle cx="16" cy="9" r="1.9"/>',
+            // Půdorys bytu se dveřmi
+            apartment: '<rect x="5" y="6" width="22" height="20" rx="1.5"/><path d="M13 6v20M13 17h6M23 17h4M23 17v-4M5 14h4"/><path d="M19 17a4 4 0 0 1 4-4"/>',
+            // Dům se sedlovou střechou a komínem
+            house: '<path d="M3.5 15.5 16 5l12.5 10.5"/><path d="M7 12.6V27h18V12.6"/><path d="M13.5 27v-6.5h5V27"/><path d="M21 9.2V5.5h2.5v5.8"/>',
+            // Širší dům se dvěma vchody a okny nad nimi
+            multi_house: '<path d="M3 14.5 16 5l13 9.5"/><path d="M6 12.4V27h20V12.4"/><path d="M10 15.5h3.5V19H10zM18.5 15.5H22V19h-3.5z"/><path d="M10 27v-4.5h3.5V27M18.5 27v-4.5H22V27"/>',
+            // Činžovní dům s okny ve třech patrech
+            apartment_building: '<path d="M3.5 27h25"/><path d="M6.5 27V6a1 1 0 0 1 1-1h17a1 1 0 0 1 1 1v21"/><path d="M9.5 8.5h3v3h-3zM14.5 8.5h3v3h-3zM19.5 8.5h3v3h-3zM9.5 13.5h3v3h-3zM14.5 13.5h3v3h-3zM19.5 13.5h3v3h-3z"/><path d="M13.5 27v-6h5v6"/>',
+            // Chata (A-frame) a smrk
+            recreation: '<path d="M2.5 27h27"/><path d="M3.5 27 12 9.5 20.5 27"/><circle cx="12" cy="16.5" r="1.5"/><path d="M10.25 27v-4.5h3.5V27"/><path d="M25 9.5 21.6 15h1.7l-2.7 6h8.8l-2.7-6h1.7z"/><path d="M25 21v6"/>',
+            // Kancelářská budova s nižším křídlem
+            commercial: '<path d="M3.5 27h25"/><path d="M6 27V6a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v21"/><path d="M18 13h7a1 1 0 0 1 1 1v13"/><path d="M9 9.5h6M9 13.5h6M9 17.5h6M9 21.5h6M21 17.5h2M21 21.5h2"/>',
+            // Štíhlá kancelářská věž
+            office: '<path d="M3.5 27h25"/><path d="M9 27V5.5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1V27"/><path d="M12.5 8.5h2.5M17 8.5h2.5M12.5 12.5h2.5M17 12.5h2.5M12.5 16.5h2.5M17 16.5h2.5M12.5 20.5h2.5M17 20.5h2.5"/><path d="M14.5 27v-3h3v3"/>',
+            // Nákupní taška
+            retail: '<path d="M7.2 11h17.6l1.6 14.3a1.6 1.6 0 0 1-1.6 1.8H7.2a1.6 1.6 0 0 1-1.6-1.8z"/><path d="M12 15V9.5a4 4 0 0 1 8 0V15"/>',
+            // Skladová hala s rolovacími vraty
+            logistics: '<path d="M2.5 27h27"/><path d="M4 27V12.5L16 6l12 6.5V27"/><path d="M10 27V17h12v10"/><path d="M10 20.5h12M10 24h12"/>',
+            // Hala se šedovou střechou a komínem
+            industrial: '<path d="M2.5 27h27"/><path d="M3.5 27V16l6-4v4l6-4v4l6-4v15"/><path d="M21.5 27V6h4v21M21.5 9.5h4"/><path d="M7 27v-5h5v5M15 22h3"/>',
+            // Hotel se znakem H a markýzou nad vchodem
+            hotel: '<path d="M3.5 27h25"/><path d="M7 27V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v20"/><path d="M13.5 9.5v5M18.5 9.5v5M13.5 12h5"/><path d="M10 18.5h2.5M14.75 18.5h2.5M19.5 18.5h2.5"/><path d="M10.5 22.5h11M12.5 27v-4.5M19.5 27v-4.5"/>',
+            // Patrová postel
+            hostel: '<path d="M5 5.5V27M27 5.5V27"/><path d="M5 10.5h22M5 14h22M5 19.5h22M5 23h22"/><path d="M8 10.5V8.8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.7M8 19.5v-1.7a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.7"/>',
+            // Dům s obchodem v přízemí (markýza)
+            mixed_use: '<path d="M3.5 27h25"/><path d="M6.5 27V7a1 1 0 0 1 1-1h17a1 1 0 0 1 1 1v20"/><path d="M10 10h2.5M14.75 10h2.5M19.5 10h2.5M10 14h2.5M14.75 14h2.5M19.5 14h2.5"/><path d="M5.5 17.5h21v2a2.1 2.1 0 0 1-4.2 0a2.1 2.1 0 0 1-4.2 0a2.1 2.1 0 0 1-4.2 0a2.1 2.1 0 0 1-4.2 0a2.1 2.1 0 0 1-4.2 0z"/><path d="M13.5 27v-4h5v4"/>',
+            // Provozovna v domě: štít nad vchodem, dveře a výloha
+            nonres_unit: '<path d="M3.5 27h25"/><path d="M6 27V10h20v17"/><path d="M4.5 6.5h23V10h-23z"/><path d="M9.5 27V15.5H15V27"/><path d="M18 15.5h5.5v6H18z"/>',
+            // Jiný objekt: obrys s plusem
+            other: '<rect x="5" y="5" width="22" height="22" rx="3" stroke-dasharray="2.6 2.6"/><path d="M16 11.5v9M11.5 16h9"/>',
+            // Parcela s obrysem budoucího domu
+            land_building: '<path d="M7.5 20.5 3 27h26l-4.5-6.5z"/><path d="M10.5 20.5V13l5.5-4.8 5.5 4.8v7.5" stroke-dasharray="2.2 2.2"/>',
+            // Parcela s obrysy budoucích budov
+            land_development: '<path d="M7.5 21 3 27h26l-4.5-6z"/><path d="M8.5 21V11.5h6V21M17.5 21V6h6.5v15" stroke-dasharray="2.2 2.2"/>',
+            // Pole s brázdami a strom
+            land_other: '<path d="M7.5 20.5 3 27h26l-4.5-6.5z"/><path d="M12 20.5 10 27M16 20.5V27M20 20.5l2 6.5"/><path d="M16 4.5 12.4 10.2h1.8L11.3 16h9.4l-2.9-5.8h1.8z"/><path d="M16 16v4.5"/>',
+            // Soubor: dům a vyšší budova vedle sebe
+            portfolio: '<path d="M2.5 27h27"/><path d="M3.5 17.5 8.5 13l5 4.5"/><path d="M5 16.2V27M12 16.2V27"/><path d="M16 27V7.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1V27"/><path d="M19.5 11h4M19.5 15h4M19.5 19h4M19.5 23h4"/>',
+            // Jeřáb nad rozestavěnou konstrukcí
+            under_construction: '<path d="M2.5 27h27"/><path d="M8 27V4.5M3.5 8.5H28M3.5 8.5 8 4.5l14 4"/><path d="M8 8.5h3v3H8"/><path d="M24 8.5V15a1.5 1.5 0 0 1-3 0"/><path d="M13 27v-8.5M20 27v-8.5M27 27v-8.5M13 18.5h14M13 23h14"/>',
+            // Stavy: dům s fajfkou, dům s prasklinou, dům s lešením, pobořený dům
+            state_finished: '<path d="M3 14.2 13.5 5.5 24 14.2"/><path d="M6 11.8V26h10.5"/><path d="M21 11.8v3.4"/><circle cx="23" cy="21.8" r="5.4"/><path d="m20.5 21.9 1.8 1.8 3.3-3.5"/>',
+            state_before_renovation: '<path d="M3.5 15.5 16 5l12.5 10.5"/><path d="M7 12.6V27h18V12.6"/><path d="M18 12.5l-3 4 3.5 2.5-3 4.5"/><path d="M10 27v-5.5h3.5V27"/>',
+            state_in_renovation: '<path d="M2.5 27h27"/><path d="M3.5 16 11.5 9l8 7"/><path d="M5.5 14.3V27M17.5 14.3V27"/><path d="M9.5 27v-5h4v5"/><path d="M22.5 27V8M28 27V8"/><path d="M22.5 12H28M22.5 17.5H28M22.5 23H28"/><path d="M22.5 17.5 28 12"/>',
+            state_derelict: '<path d="M3.5 15.5 16 5l5 4.2"/><path d="M7 12.6V27h18v-9"/><path d="M21 9.2l1.5 3-2.5 1.5 3 2.2 2 2.1"/><path d="M13.5 27v-6.5h5V27"/><path d="M10 15l3 3M13 15l-3 3"/>'
+        };
+        const KIND_ICON = { production: 'industrial' };          // typ → jiný klíč ikony než vlastní
+        const STATE_ICON = { finished: 'state_finished', before_renovation: 'state_before_renovation', in_renovation: 'state_in_renovation', under_construction: 'under_construction', derelict: 'state_derelict' };
+
+        // Krok Stav má smysl jen u staveb — ne u pozemků a u souboru (tam stav každé nemovitosti určí AI)
+        function groupHasState(group) {
+            return group !== 'land' && group !== 'portfolio';
+        }
+
+        function stateApplies(kind) {
+            const k = PROPERTY_KINDS[kind];
+            return !!k && groupHasState(k.group);
+        }
+
+        // Motor zadání pro vybraný typ a stav
+        function engineFor(kind, state) {
+            const k = PROPERTY_KINDS[kind];
+            if (!k) return '';
+            return (state === 'under_construction' && stateApplies(kind)) ? 'under_construction' : k.base;
+        }
+
+        // Kroky platné pro právě rozdělané ocenění, v pořadí průchodu
+        function activeSteps(group) {
+            const g = group === undefined ? propertyGroup : group;
+            const steps = [STEP.GROUP, STEP.KIND, STEP.STATE, STEP.PURPOSE, STEP.INPUTS, STEP.PROMPT, STEP.COMPARE];
+            return (g && !groupHasState(g)) ? steps.filter(s => s !== STEP.STATE) : steps;
+        }
+
+        // „krok 4 (Podklady)" — číslo tak, jak ho ukazuje lišta kroků pro danou skupinu
+        function stepLabel(step, group) {
+            const pos = activeSteps(group).indexOf(step);
+            return 'krok ' + (pos === -1 ? step : pos + 1) + ' (' + STEP_NAMES[step - 1] + ')';
+        }
+
+        // „Rodinný dům · rozestavěná novostavba" — název typu se stavem (zadání, souhrn, uložené ocenění).
+        // Stav „dokončená" se neuvádí; starší typ „Rozestavěný projekt" má stav už v názvu.
+        function kindDisplayName(kind, state) {
+            const k = PROPERTY_KINDS[kind];
+            if (!k) return (propertyConfigs[kind] && propertyConfigs[kind].name) || kind || '';
+            const st = PROPERTY_STATES[state];
+            if (!st || state === 'finished' || kind === 'under_construction' || !stateApplies(kind)) return k.name;
+            return k.name + ' · ' + st.name.charAt(0).toLowerCase() + st.name.slice(1);
+        }
+
+        // Výběr (motor, typ, stav, skupina) z uloženého stavu nebo ocenění. Starší záznamy mají jen vnitřní typ:
+        // typ se pak rovná jemu (skryté typy „legacy"), takže se ocenění chová a jmenuje jako dřív.
+        // Motor má při rozporu přednost — podle něj jsou uložené údaje formuláře a vybrané podklady.
+        function selectionFrom(src) {
+            const type = propertyConfigs[src.propertyType] ? src.propertyType : '';
+            let kind = PROPERTY_KINDS[src.kind] ? src.kind : '';
+            let state = PROPERTY_STATES[src.state] ? src.state : '';
+            if (!kind && type && PROPERTY_KINDS[type]) kind = type;
+            if (type === 'under_construction') state = 'under_construction';
+            if (kind && !stateApplies(kind)) state = '';
+            if (kind && type && engineFor(kind, state) !== type) {
+                kind = PROPERTY_KINDS[type] ? type : '';
+                state = type === 'under_construction' ? 'under_construction' : (state === 'under_construction' ? '' : state);
+                if (kind && !stateApplies(kind)) state = '';
+            }
+            return { type: type || (kind ? engineFor(kind, state) : ''), kind: kind, state: state, group: kind ? PROPERTY_KINDS[kind].group : '' };
+        }
+
+        // Podklady nabízené v kroku Podklady: motor + stav stavby + společné
+        function currentInputs() {
+            const config = propertyConfigs[propertyType];
+            if (!config) return [];
+            const own = config.inputs.slice();
+            const byState = (propertyType !== 'under_construction' && STATE_INPUTS[propertyState]) || [];
+            byState.forEach(i => { if (!own.some(o => o.id === i.id)) own.push(i); });
+            return own.concat(GLOBAL_INPUTS);
+        }
+
+        // Popisek podkladu podle id — i pro ocenění uložené s jiným stavem (prohledá všechny stavové podklady)
+        function inputLabel(id) {
+            const config = propertyConfigs[propertyType];
+            const pools = [(config && config.inputs) || [], STATE_INPUTS[propertyState] || [], GLOBAL_INPUTS]
+                .concat(Object.keys(STATE_INPUTS).map(k => STATE_INPUTS[k]));
+            for (const pool of pools) {
+                const hit = pool.find(i => i.id === id);
+                if (hit) return hit.label;
+            }
+            return '';
+        }
+
+        // Pole formuláře „Doplnit údaje ručně": pole motoru bez těch, která vybraný typ už sám určuje
+        function currentFields() {
+            const config = propertyConfigs[propertyType];
+            if (!config) return {};
+            const hide = (PROPERTY_KINDS[propertyKind] && propertyType === PROPERTY_KINDS[propertyKind].base && PROPERTY_KINDS[propertyKind].hideFields) || [];
+            if (!hide.length) return config.fields;
+            return Object.fromEntries(Object.entries(config.fields).filter(([id]) => !hide.includes(id)));
+        }
+
         // Initialize
+        renderGroupGrid();
+        renderStateGrid();
         loadState();
         updateStepIndicator();
         renderSavedValuationsPanel(); updateSyncBarVisibility();
@@ -3289,7 +3570,7 @@
                         // (loadSavedValuation ji u jiného ocenění zapomene)
                         window.__dashValuationId = data.valuationId != null ? data.valuationId : null;
                         if (data.nazev) showToast('Propojeno s případem: ' + data.nazev);
-                        // Karta „Poslat k prověření" předává uložené ocenění → otevřít ho rovnou (krok 6)
+                        // Karta „Poslat k prověření" předává uložené ocenění → otevřít ho rovnou (krok Srovnání)
                         if (data.valuationId != null) {
                             let found = false;
                             try {
@@ -3335,7 +3616,7 @@
 
         // Otisk obsahu ocenění (bez čísla kroku): pozná, jestli se od uložení něco změnilo
         function stateContentKey() {
-            const text = JSON.stringify([propertyType, loanPurpose, selectedInputs, formData, propertyCount, propertyLabels, aiRawOutputs(), manualValues()]);
+            const text = JSON.stringify([propertyType, loanPurpose, selectedInputs, formData, propertyCount, propertyLabels, aiRawOutputs(), manualValues(), propertyKind, propertyState, kindNote]);
             let h = 5381;
             for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
             return text.length + ':' + h;
@@ -3363,7 +3644,8 @@
             showResumeBar(state);
         }
 
-        // Je ve stavu něco, o co by byla škoda přijít? Samotný typ vybraný v kroku 1 rozdělaná práce není.
+        // Je ve stavu něco, o co by byla škoda přijít? Výběr skupiny, typu, stavu a účelu (čtyři kliknutí na karty,
+        // které samy postupují dál) rozdělaná práce není; ta začíná krokem Podklady.
         function stateHasWork(state) {
             if (!state || typeof state !== 'object') return false;
             const raw = state.aiRaw || {};
@@ -3371,22 +3653,31 @@
             if (!state.propertyType) return false;
             const fd = (state.formData && typeof state.formData === 'object') ? state.formData : {};
             const filled = Object.keys(fd).some(k => String(fd[k] == null ? '' : fd[k]).trim() !== '');
-            return stateStep(state) > 1 || !!state.loanPurpose || filled
+            const labeled = Array.isArray(state.propertyLabels) && state.propertyLabels.some(l => String(l || '').trim() !== '');
+            return stateStep(state) >= STEP.INPUTS || filled || labeled || !!String(state.kindNote || '').trim()
                 || (Array.isArray(state.selectedInputs) && state.selectedInputs.length > 0);
         }
 
         // Krok, ve kterém rozdělaná práce pokračuje: nejdál dosažený. Návrat na dřívější krok (třeba na krok 1
-        // kvůli otevření uloženého ocenění) práci nevrací na začátek. Starší stavy údaj nemají → aktuální krok.
+        // kvůli otevření uloženého ocenění) práci nevrací na začátek. Stav uložený před 1. 12. 2026 (bez „v")
+        // má šest kroků (Typ, Účel, Vstupy, Údaje, Prompt, Srovnání) — převést na dnešní čísla.
         function stateStep(state) {
-            const n = Math.max(parseInt(state.currentStep, 10) || 1, parseInt(state.furthestStep, 10) || 1);
-            return Math.min(6, Math.max(1, n));
+            let n = Math.max(parseInt(state.currentStep, 10) || 1, parseInt(state.furthestStep, 10) || 1);
+            if (!(state.v >= 3)) {
+                const old = { 1: STEP.KIND, 2: STEP.PURPOSE, 3: STEP.INPUTS, 4: STEP.INPUTS, 5: STEP.PROMPT, 6: STEP.COMPARE };
+                n = old[Math.min(6, Math.max(1, n))];
+            }
+            return Math.min(LAST_STEP, Math.max(1, n));
         }
 
         function showResumeBar(state) {
             const bar = document.getElementById('resumeBar');
             const nameEl = document.getElementById('resumeBarName');
             if (!bar || !nameEl) return;
-            const step = stateStep(state);
+            const sel = selectionFrom({ propertyType: state.propertyType, kind: state.propertyKind, state: state.propertyState });
+            let step = stateStep(state);
+            // Krok, který pro tuto skupinu neplatí (Stav u pozemku), nahradit nejbližším dalším
+            if (!activeSteps(sel.group).includes(step)) step = activeSteps(sel.group).find(s => s > step) || step;
             const parts = [];
             let savedItem = null;
             if (state.editingId != null) {
@@ -3395,14 +3686,14 @@
             if (savedItem && savedItem.name) {
                 parts.push(String(savedItem.name) + ' (neuložené změny)');
             } else {
-                const config = propertyConfigs[state.propertyType];
                 const count = clampPropertyCount(state.propertyCount);
-                parts.push((count > 1 ? count + '× ' : '') + (config ? config.name : 'Ocenění'));
+                const name = sel.kind ? kindDisplayName(sel.kind, sel.state) : 'Ocenění';
+                parts.push(sel.type === 'portfolio' ? 'Soubor ' + count + ' nemovitostí' : (count > 1 ? count + '× ' : '') + name);
                 const labels = Array.isArray(state.propertyLabels) ? state.propertyLabels.map(l => String(l || '').trim()).filter(Boolean) : [];
                 const where = (state.formData && state.formData.adresa) || labels.join(', ');
                 if (where) parts.push(String(where));
             }
-            parts.push('krok ' + step + ' (' + STEP_NAMES[step - 1] + ')');
+            parts.push(stepLabel(step, sel.group));
             nameEl.textContent = parts.join(' · ');
             bar.hidden = false;
         }
@@ -3429,33 +3720,24 @@
 
         // Obnoví rozdělané ocenění z uloženého stavu (tlačítko Pokračovat)
         function applyState(state) {
-            document.querySelectorAll('.property-type-card').forEach(card => card.classList.remove('selected'));
-            propertyType = propertyConfigs[state.propertyType] ? state.propertyType : '';
+            // Starší stav (před 1. 12. 2026) má jen vnitřní typ — skupinu, typ a stav doplní selectionFrom
+            const sel = selectionFrom({ propertyType: state.propertyType, kind: state.propertyKind, state: state.propertyState });
+            propertyType = sel.type;
+            propertyKind = sel.kind;
+            propertyState = sel.state;
+            propertyGroup = sel.group;
+            kindNote = typeof state.kindNote === 'string' ? state.kindNote : '';
             loanPurpose = state.loanPurpose || '';
             selectedInputs = Array.isArray(state.selectedInputs) ? state.selectedInputs : [];
             formData = (state.formData && typeof state.formData === 'object' && !Array.isArray(state.formData)) ? state.formData : {};
-            currentStep = propertyType ? stateStep(state) : 1;
+            currentStep = propertyType ? stateStep(state) : STEP.GROUP;
+            // Krok, který pro tento výběr neplatí (Stav u pozemku), nahradit nejbližším dalším
+            if (!activeSteps().includes(currentStep)) currentStep = activeSteps().find(s => s > currentStep) || STEP.GROUP;
             propertyCount = clampPropertyCount(state.propertyCount);
+            if (propertyType === 'portfolio' && propertyCount < 2) propertyCount = 2;
             propertyLabels = Array.isArray(state.propertyLabels) ? state.propertyLabels.map(l => String(l || '')) : [];
             syncPropertyCountUI();
-            // Restore property type selection UI
-            if (propertyType) {
-                document.querySelectorAll('.property-type-card:not(.purpose-card)').forEach(card => {
-                    if (card.getAttribute('onclick') && card.getAttribute('onclick').includes("'" + propertyType + "'")) {
-                        card.classList.add('selected');
-                    }
-                });
-            }
-            document.getElementById('step1Next').disabled = !propertyType;
-            // Restore loan purpose selection UI
-            if (loanPurpose) {
-                document.querySelectorAll('.purpose-card').forEach(card => {
-                    if (card.getAttribute('onclick') && card.getAttribute('onclick').includes("'" + loanPurpose + "'")) {
-                        card.classList.add('selected');
-                    }
-                });
-            }
-            document.getElementById('step2Next').disabled = !loanPurpose;
+            syncSelectionUI();
 
             // Uložené ocenění, se kterým se pracovalo — jen pokud v seznamu ještě je (jinak by Uložit přepsalo cizí záznam)
             let savedItem = null;
@@ -3465,7 +3747,7 @@
             editingId = savedItem ? savedItem.id : null;
             savedContentKey = savedItem ? (state.savedKey || null) : null;
 
-            // Formuláře kroků 3 a 4 vykreslit znovu z obnovených údajů
+            // Krok Podklady (mřížka podkladů a formulář) se vykreslí znovu z obnovených údajů
             const detailFormEl = document.getElementById('detailForm');
             if (detailFormEl) detailFormEl.innerHTML = '';
             const inputsGridEl = document.getElementById('inputsGrid');
@@ -3473,7 +3755,7 @@
 
             // Zadání: u uloženého ocenění to, se kterým vzniklo; jinak znovu sestavit z údajů
             const promptEl = document.getElementById('promptText');
-            if (promptEl) promptEl.textContent = currentStep >= 5 ? ((savedItem && savedItem.prompt) || buildPrompt()) : '';
+            if (promptEl) promptEl.textContent = currentStep >= STEP.PROMPT ? ((savedItem && savedItem.prompt) || buildPrompt()) : '';
 
             // Vložené výstupy AI a ručně zadané hodnoty
             const raw = state.aiRaw || {};
@@ -3487,8 +3769,7 @@
             emailIncluded = { chatgpt: true, claude: true, gemini: true };
             aiParsedData = { chatgpt: null, claude: null, gemini: null };
 
-            visitedSteps = [];
-            for (let i = 1; i <= currentStep; i++) visitedSteps.push(i);
+            visitedSteps = activeSteps().filter(s => s <= currentStep);
             updateStepIndicator();
             showSection(currentStep);
             parseAIOutput('chatgpt');
@@ -3499,13 +3780,19 @@
         function saveState() {
             // true = uložené ocenění beze změny od uložení → při příštím příchodu se nenabízí
             const done = savedContentKey != null && savedContentKey === stateContentKey();
-            // Dokud proužek nabízí starší rozdělanou práci, nepřepisovat ji: nové ocenění ještě nepostoupilo
-            // z kroku 1 (klepnutí na typ omylem), nebo je jen otevřené uložené ocenění beze změny (prohlížení).
-            if (pendingResume && (currentStep === 1 || done)) return;
+            // Dokud proužek nabízí starší rozdělanou práci, nepřepisovat ji: nové ocenění ještě nedošlo
+            // ke kroku Podklady (výběr skupiny, typu, stavu a účelu jsou jen kliknutí na karty, i omylem),
+            // nebo je jen otevřené uložené ocenění beze změny (prohlížení).
+            if (pendingResume && (currentStep < STEP.INPUTS || done)) return;
             pendingResume = null;
             hideResumeBar();
             const state = {
+                v: 3, // verze stavu: kroky 1 až 7 a výběr skupina / typ / stav (starší stavy převádí stateStep a selectionFrom)
                 propertyType,
+                propertyGroup,
+                propertyKind,
+                propertyState,
+                kindNote,
                 loanPurpose,
                 selectedInputs,
                 formData,
@@ -3528,33 +3815,71 @@
             return isNaN(v) ? 1 : Math.min(MAX_PROPERTY_COUNT, Math.max(1, v));
         }
 
+        // Soubor různých nemovitostí má smysl od dvou nemovitostí
+        function minPropertyCount() {
+            return propertyGroup === 'portfolio' ? 2 : 1;
+        }
+
         function selectPropertyCount(n) {
-            propertyCount = clampPropertyCount(n);
+            propertyCount = Math.max(minPropertyCount(), clampPropertyCount(n));
             syncPropertyCountUI();
             saveState();
         }
 
         function syncPropertyCountUI() {
+            const min = minPropertyCount();
             document.querySelectorAll('.property-count .segmented button').forEach(btn => {
-                const on = parseInt(btn.dataset.count, 10) === propertyCount;
+                const count = parseInt(btn.dataset.count, 10);
+                const on = count === propertyCount;
+                btn.hidden = count < min;
                 btn.classList.toggle('active', on);
                 btn.setAttribute('aria-pressed', on ? 'true' : 'false');
             });
         }
 
-        // Pole „Nemovitost N — označení / adresa" v kroku 4 (jen při počtu 2+)
-        function propertyLabelsUpdated() {
+        // Pole „Nemovitost N — označení / adresa" v kroku Podklady (jen při počtu 2+)
+        function collectPropertyLabels() {
             for (let i = 0; i < propertyCount; i++) {
                 const el = document.getElementById('property_label_' + (i + 1));
                 if (el) propertyLabels[i] = el.value.trim();
             }
+        }
+
+        function propertyLabelsUpdated() {
+            collectPropertyLabels();
             saveState();
             updatePreview();
         }
 
-        // „2× Rodinný dům" — název typu s počtem (save dialog, obrázek, export, e-mail)
+        // Označení nemovitostí nad mřížkou podkladů. Nepovinné — co chybí, zjistí AI z podkladů.
+        function renderPropertyLabels() {
+            const box = document.getElementById('propertyLabelsBox');
+            if (!box) return;
+            if (propertyCount <= 1) { box.innerHTML = ''; return; }
+            const escAttr = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+            const isPortfolio = propertyType === 'portfolio';
+            let html = `<div class="property-labels"><div class="property-labels-title">Nemovitosti v ocenění (${propertyCount})</div>`;
+            for (let i = 1; i <= propertyCount; i++) {
+                html += `<div class="form-group"><label for="property_label_${i}">Nemovitost ${i} — označení / adresa</label>`;
+                html += `<input type="text" id="property_label_${i}" placeholder="${isPortfolio ? 'např. rodinný dům, Lipová 12, Černošice' : 'např. RD Lipová 12, Černošice'}" value="${escAttr(propertyLabels[i - 1] || '')}" oninput="propertyLabelsUpdated()"></div>`;
+            }
+            html += `<p class="property-labels-note">Označení je nepovinné: co nevyplníte, zjistí AI z podkladů.${isPortfolio ? ' Typ každé nemovitosti určí AI sama.' : ''}</p></div>`;
+            box.innerHTML = html;
+        }
+
+        // Popis objektu u typu „Jiný objekt" (krok Podklady)
+        function kindNoteUpdated() {
+            const el = document.getElementById('kindNote');
+            kindNote = el ? el.value.trim() : '';
+            saveState();
+            updatePreview();
+        }
+
+        // „2× Rodinný dům · před rekonstrukcí", „Soubor 3 nemovitostí" — název typu s počtem a stavem
+        // (okno uložení, obrázek, export, e-mail). Parametr zůstal kvůli starším voláním, název se bere z výběru.
         function valuationTypeName(config) {
-            const name = (config && config.name) || propertyType || '';
+            if (propertyType === 'portfolio') return 'Soubor ' + propertyCount + ' nemovitostí';
+            const name = kindDisplayName(propertyKind || propertyType, propertyState) || (config && config.name) || propertyType || '';
             return propertyCount > 1 ? propertyCount + '× ' + name : name;
         }
 
@@ -3570,7 +3895,7 @@
             return (aiParsedData[src]?.nemovitosti || []).find(p => p.cislo === i + 1) || null;
         }
 
-        // „Nemovitost 1 — RD Lipová 12": vlastní označení z kroku 4, jinak označení od AI
+        // „Nemovitost 1 — RD Lipová 12": vlastní označení z kroku Podklady, jinak označení od AI
         function propertyDisplayName(i, sources) {
             let label = (propertyLabels[i] || '').trim();
             if (!label) {
@@ -3596,55 +3921,189 @@
             return '';
         }
 
-        function selectPropertyType(type) {
-            if (propertyType !== type) {
-                formData = {};
-                selectedInputs = [];
-            }
-            propertyType = type;
-            // Jen karty typů — karty účelu (krok 2) mají stejnou třídu a jejich výběr zůstává
-            document.querySelectorAll('.property-type-card:not(.purpose-card)').forEach(card => {
-                card.classList.remove('selected');
-            });
-            const cards = document.querySelectorAll('.property-type-card:not(.purpose-card)');
-            cards.forEach(card => {
-                if (card.getAttribute('onclick').includes("'" + type + "'")) {
-                    card.classList.add('selected');
+        // ===== Karty průvodce (skupina, typ, stav) =====
+        // Jedna karta výběru. Hodnoty jsou pevné konstanty ze skriptu, žádný uživatelský vstup.
+        function choiceCardHtml(cls, dataName, value, handler, ariaPrefix, iconKey, title, desc, selected) {
+            const call = `${handler}('${value}')`;
+            return `<div class="property-type-card ${cls}${selected ? ' selected' : ''}" data-${dataName}="${value}" onclick="${call}" role="button" tabindex="0" aria-label="${ariaPrefix}: ${title}" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); ${call};}">
+                    <div class="property-icon"><svg viewBox="0 0 32 32" aria-hidden="true">${CARD_ICONS[iconKey] || ''}</svg></div>
+                    <h3>${title}</h3>
+                    <p>${desc || ''}</p>
+                </div>`;
+        }
+
+        function renderGroupGrid() {
+            const grid = document.getElementById('groupGrid');
+            if (!grid) return;
+            grid.innerHTML = Object.keys(PROPERTY_GROUPS).map(id => {
+                const g = PROPERTY_GROUPS[id];
+                return choiceCardHtml('group-card', 'group', id, 'selectPropertyGroup', 'Vybrat skupinu', g.icon, g.name, g.desc, id === propertyGroup);
+            }).join('');
+        }
+
+        // Karty typů vybrané skupiny. Skupina Soubor nemovitostí typy nemá — volí se jen počet nemovitostí.
+        function renderKindGrid() {
+            const grid = document.getElementById('kindGrid');
+            const group = PROPERTY_GROUPS[propertyGroup];
+            if (!grid || !group) return;
+            const isPortfolio = propertyGroup === 'portfolio';
+            const kinds = isPortfolio ? [] : group.kinds;
+            grid.hidden = isPortfolio;
+            grid.className = 'property-type-grid' + (kinds.length === 3 || kinds.length === 4 ? ' cols-' + kinds.length : '');
+            grid.innerHTML = kinds.map(id => {
+                const k = PROPERTY_KINDS[id];
+                return choiceCardHtml('kind-card', 'kind', id, 'selectPropertyKind', 'Vybrat typ', KIND_ICON[id] || id, k.name, k.desc, id === propertyKind);
+            }).join('');
+            document.getElementById('portfolioNote').hidden = !isPortfolio;
+            document.getElementById('kindHeading').textContent = isPortfolio ? 'Kolik nemovitostí soubor obsahuje?' : 'Jaký typ nemovitosti?';
+            document.getElementById('propertyCountHint').textContent = isPortfolio
+                ? 'AI ocení každou nemovitost zvlášť a sečte je.'
+                : 'Víc nemovitostí stejného typu najednou: AI ocení každou zvlášť a sečte je.';
+            syncPropertyCountUI();
+        }
+
+        function renderStateGrid() {
+            const grid = document.getElementById('stateGrid');
+            if (!grid) return;
+            grid.innerHTML = Object.keys(PROPERTY_STATES).map(id => {
+                const s = PROPERTY_STATES[id];
+                return choiceCardHtml('state-card', 'state', id, 'selectPropertyState', 'Vybrat stav', STATE_ICON[id], s.name, s.desc, id === propertyState);
+            }).join('');
+        }
+
+        // Zvýraznění vybraných karet a tlačítka Pokračovat podle aktuálního výběru
+        function syncSelectionUI() {
+            const mark = (selector, attr, value) => document.querySelectorAll(selector).forEach(card => card.classList.toggle('selected', !!value && card.dataset[attr] === value));
+            mark('.group-card', 'group', propertyGroup);
+            mark('.kind-card', 'kind', propertyKind);
+            mark('.state-card', 'state', propertyState);
+            mark('.purpose-card', 'purpose', loanPurpose);
+            const setDisabled = (id, off) => { const btn = document.getElementById(id); if (btn) btn.disabled = off; };
+            setDisabled('step1Next', !propertyGroup);
+            setDisabled('step2Next', !propertyKind);
+            setDisabled('step3Next', !canLeaveStep(STEP.STATE));
+            setDisabled('step4Next', !canLeaveStep(STEP.PURPOSE));
+        }
+
+        // Stav a účel jsou u nového ocenění povinné. Starší ocenění (uložené nebo rozdělané před 1. 12. 2026)
+        // stav nemá a účel mít nemusí: kdo už byl v dalším kroku, může krokem projít i bez výběru.
+        function canLeaveStep(step) {
+            if (step === STEP.STATE) return !!propertyState || visitedSteps.includes(STEP.PURPOSE);
+            if (step === STEP.PURPOSE) return !!loanPurpose || visitedSteps.includes(STEP.INPUTS);
+            return true;
+        }
+
+        // Změna skupiny nebo typu ruší platnost dalších kroků — „navštívené" zůstanou jen kroky po aktuální
+        function dropLaterVisits() {
+            visitedSteps = visitedSteps.filter(s => s <= currentStep);
+        }
+
+        // Přepne motor zadání. Údaje formuláře a vybrané podklady patří k motoru — při jeho změně se začíná znovu
+        // (jako dřív při změně typu); beze změny motoru se jen vyřadí podklady, které už nejsou v nabídce.
+        function setEngine(next) {
+            if (next === propertyType) {
+                if (propertyType) {
+                    const ids = currentInputs().map(i => i.id);
+                    selectedInputs = selectedInputs.filter(id => ids.includes(id));
                 }
-            });
-            document.getElementById('step1Next').disabled = false;
-            saveState();
+                return;
+            }
+            propertyType = next;
+            formData = {};
+            selectedInputs = [];
+            const detailFormEl = document.getElementById('detailForm');
+            if (detailFormEl) detailFormEl.innerHTML = '';
+            const inputsGridEl = document.getElementById('inputsGrid');
+            if (inputsGridEl) inputsGridEl.innerHTML = '';
+        }
+
+        // Karty kroků Skupina, Typ, Stav a Účel po výběru rovnou postoupí na další krok. Tlačítko Pokračovat
+        // zůstává pro případ, že se uživatel ke kroku vrátil a výběr měnit nechce.
+        function advanceFrom(step) {
+            syncSelectionUI();
+            if (currentStep === step) nextStep();
+            else saveState();
+        }
+
+        function selectPropertyGroup(group) {
+            if (!PROPERTY_GROUPS[group]) return;
+            if (propertyGroup !== group) {
+                // Jiná skupina → typ a stav z předchozího výběru neplatí
+                const wasPortfolio = propertyGroup === 'portfolio';
+                propertyGroup = group;
+                propertyKind = '';
+                propertyState = '';
+                kindNote = '';
+                if (group === 'portfolio') {
+                    propertyKind = 'portfolio';
+                    propertyCount = Math.max(2, propertyCount);
+                } else if (wasPortfolio) {
+                    propertyCount = 1;
+                    propertyLabels = [];
+                }
+                setEngine(engineFor(propertyKind, propertyState));
+                dropLaterVisits();
+            }
+            advanceFrom(STEP.GROUP);
+        }
+
+        function selectPropertyKind(kind) {
+            const k = PROPERTY_KINDS[kind];
+            if (!k) return;
+            if (propertyKind !== kind) dropLaterVisits();
+            propertyKind = kind;
+            propertyGroup = k.group;
+            if (!stateApplies(kind)) propertyState = '';
+            if (kind !== 'other') kindNote = '';
+            setEngine(engineFor(propertyKind, propertyState));
+            advanceFrom(STEP.KIND);
+        }
+
+        function selectPropertyState(state) {
+            if (!PROPERTY_STATES[state] || !stateApplies(propertyKind)) return;
+            // Starší ocenění typu „Rozestavěný projekt" neříká, co se staví — jiný stav potřebuje nejdřív typ
+            if (propertyKind === 'under_construction' && state !== 'under_construction') {
+                showToast('Nejdřív vyberte typ nemovitosti');
+                currentStep = STEP.KIND;
+                updateStepIndicator();
+                showSection(currentStep);
+                return;
+            }
+            propertyState = state;
+            setEngine(engineFor(propertyKind, propertyState));
+            advanceFrom(STEP.STATE);
         }
 
         function selectLoanPurpose(purpose) {
             loanPurpose = purpose;
-            document.querySelectorAll('.purpose-card').forEach(card => card.classList.remove('selected'));
-            const cards = document.querySelectorAll('.purpose-card');
-            cards.forEach(card => {
-                if (card.getAttribute('onclick') && card.getAttribute('onclick').includes("'" + purpose + "'")) {
-                    card.classList.add('selected');
-                }
-            });
-            document.getElementById('step2Next').disabled = false;
+            advanceFrom(STEP.PURPOSE);
+        }
+
+        // Kliknutí na krok v liště: na už navštívený krok, zpět i dopředu. Zadání a Srovnání se otevírají tlačítky.
+        function goToStep(step) {
+            if (step >= STEP.PROMPT || step === currentStep) return;
+            if (!activeSteps().includes(step) || !visitedSteps.includes(step)) return;
+            // Dopředu jen tehdy, když je v krocích před cílem vybráno vše potřebné (po změně skupiny nebo typu
+            // další kroky „navštívené" nejsou, viz dropLaterVisits)
+            if (step > currentStep) {
+                if (!propertyGroup || !propertyKind) return;
+                if (step > STEP.STATE && activeSteps().includes(STEP.STATE) && !canLeaveStep(STEP.STATE)) return;
+                if (step > STEP.PURPOSE && !canLeaveStep(STEP.PURPOSE)) return;
+            }
+            currentStep = step;
+            updateStepIndicator();
+            showSection(currentStep);
             saveState();
         }
 
-        function goToStep(step) {
-            if (step > currentStep && step < 5) return; // Can't jump forward
-            if (step >= 5) return; // Can't go to step 5 or 6 directly
-            if (visitedSteps.includes(step)) {
-                currentStep = step;
-                updateStepIndicator();
-                showSection(currentStep);
-                saveState();
-            }
-        }
-
         function nextStep() {
-            if (currentStep === 1 && !propertyType) return;
-            if (currentStep === 2 && !loanPurpose) return;
-            if (currentStep === 3) populateDetailForm();
-            currentStep++;
+            if (currentStep === STEP.GROUP && !propertyGroup) return;
+            if (currentStep === STEP.KIND && !propertyKind) return;
+            if (!canLeaveStep(currentStep)) return;
+            const steps = activeSteps();
+            const pos = steps.indexOf(currentStep);
+            if (pos === -1 || pos >= steps.length - 1) return;
+            currentStep = steps[pos + 1];
             if (!visitedSteps.includes(currentStep)) {
                 visitedSteps.push(currentStep);
             }
@@ -3654,29 +4113,31 @@
         }
 
         function prevStep() {
-            currentStep--;
+            const steps = activeSteps();
+            const pos = steps.indexOf(currentStep);
+            if (pos <= 0) return;
+            currentStep = steps[pos - 1];
             updateStepIndicator();
             showSection(currentStep);
             saveState();
         }
 
         function updateStepIndicator() {
-            document.querySelectorAll('.step').forEach((step, index) => {
-                const stepNum = index + 1;
-                if (stepNum === currentStep) {
-                    step.classList.add('active');
-                    step.classList.remove('visited');
-                } else if (visitedSteps.includes(stepNum) && stepNum < 5) {
-                    step.classList.add('visited');
-                    step.classList.remove('active');
-                } else {
-                    step.classList.remove('active', 'visited');
-                }
+            const steps = activeSteps();
+            document.querySelectorAll('.step-indicator .step').forEach(step => {
+                const stepNum = parseInt(step.dataset.step, 10);
+                const pos = steps.indexOf(stepNum);
+                // Krok, který pro vybranou skupinu neplatí, se skryje a další se přečíslují
+                step.hidden = pos === -1;
+                const numberEl = step.querySelector('.step-number');
+                if (numberEl && pos !== -1) numberEl.textContent = pos + 1;
+                step.classList.toggle('active', stepNum === currentStep);
+                step.classList.toggle('visited', stepNum !== currentStep && visitedSteps.includes(stepNum) && stepNum < STEP.PROMPT);
             });
 
             // Update progress bar
-            const progress = (currentStep / 6) * 100;
-            document.getElementById('progressFill').style.width = progress + '%';
+            const pos = Math.max(0, steps.indexOf(currentStep));
+            document.getElementById('progressFill').style.width = ((pos + 1) / steps.length * 100) + '%';
         }
 
         function showSection(step) {
@@ -3684,21 +4145,45 @@
                 section.classList.remove('active');
             });
             document.getElementById('step' + step).classList.add('active');
-            if (step === 1) { renderSavedValuationsPanel(); updateSyncBarVisibility(); }
-            if (step === 3) populateInputsGrid();
-            // Obnovení stránky v kroku 4 — formulář se jinak vykresluje jen při přechodu z kroku 3
-            if (step === 4 && propertyType && !document.getElementById('detailForm').children.length) populateDetailForm();
-            if (step === 6) populatePropertySummary();
+            if (step === STEP.GROUP) { renderSavedValuationsPanel(); updateSyncBarVisibility(); }
+            if (step === STEP.KIND) renderKindGrid();
+            if (step === STEP.INPUTS) renderInputsStep();
+            if (step === STEP.COMPARE) populatePropertySummary();
+            syncSelectionUI();
             // Scroll to top of container on step change
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        // Krok Podklady: označení nemovitostí (při počtu 2+), popis u typu „Jiný objekt", mřížka podkladů
+        // a sbalený formulář „Doplnit údaje ručně" (dřívější samostatný krok Údaje)
+        function renderInputsStep() {
+            if (!propertyConfigs[propertyType]) return;
+            renderPropertyLabels();
+            const noteBox = document.getElementById('kindNoteBox');
+            const noteEl = document.getElementById('kindNote');
+            if (noteBox) noteBox.hidden = propertyKind !== 'other';
+            if (noteEl) noteEl.value = kindNote;
+            populateInputsGrid();
+            populateDetailForm();
+            // Ručně doplněné údaje ukázat rozbalené; prázdný formulář nechat sbalený
+            setManualSectionOpen(Object.keys(formData).length > 0);
+            updatePreview();
+        }
+
+        function setManualSectionOpen(open) {
+            const header = document.getElementById('manualSectionHeader');
+            const body = document.getElementById('manualSectionBody');
+            if (!header || !body) return;
+            header.classList.toggle('collapsed', !open);
+            body.classList.toggle('hidden', !open);
+        }
+
         function populateInputsGrid() {
             const grid = document.getElementById('inputsGrid');
-            const config = propertyConfigs[propertyType];
+            if (!propertyConfigs[propertyType]) return;
 
-            // Property-specific inputs + global inputs (all types)
-            const allInputs = [...config.inputs, ...GLOBAL_INPUTS];
+            // Podklady motoru + podle stavu stavby + společné pro všechny typy
+            const allInputs = currentInputs();
 
             grid.innerHTML = allInputs.map(input => {
                 const isChecked = selectedInputs.includes(input.id);
@@ -3726,31 +4211,33 @@
                 event.currentTarget.classList.remove('checked');
                 selectedInputs = selectedInputs.filter(id => id !== inputId);
             }
+            // Pole „Měsíční nájemné" je ve formuláři jen s přiloženou nájemní smlouvou. Formulář je od 1. 12. 2026
+            // na stejném kroku jako podklady, proto ho po změně tohoto podkladu vykreslit znovu (s už vyplněnými údaji).
+            if ((inputId === 'najemni_smlouva' || inputId === 'najemni_smlouvy') && currentFields().najemne) {
+                formDataUpdated();
+                populateDetailForm();
+            }
             saveState();
             updatePreview();
         }
 
+        // Formulář „Doplnit údaje ručně" (dřívější krok Údaje). Nic v něm není povinné: údaje bývají
+        // v přiložených dokumentech a AI si je přečte sama (Martin 1. 12. 2026).
         function populateDetailForm() {
             const form = document.getElementById('detailForm');
-            const config = propertyConfigs[propertyType];
+            if (!form || !propertyConfigs[propertyType]) return;
             let html = '';
 
-            // Víc nemovitostí: označení každé z nich; ostatní pole jsou společná a nepovinná
+            // Víc nemovitostí: pole formuláře jsou společná (označení jednotlivých nemovitostí je nad podklady)
             if (propertyCount > 1) {
-                const escAttr = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-                html += `<div class="property-labels"><div class="property-labels-title">Nemovitosti v ocenění (${propertyCount})</div>`;
-                for (let i = 1; i <= propertyCount; i++) {
-                    html += `<div class="form-group"><label for="property_label_${i}" class="required">Nemovitost ${i} — označení / adresa</label>`;
-                    html += `<input type="text" id="property_label_${i}" placeholder="např. RD Lipová 12, Černošice" value="${escAttr(propertyLabels[i - 1] || '')}" oninput="propertyLabelsUpdated()"></div>`;
-                }
-                html += `<p class="property-labels-note">Údaje níže vyplňte jen, pokud platí pro všechny nemovitosti — ostatní AI zjistí z podkladů u každé zvlášť.</p></div>`;
+                html += `<p class="manual-form-note">Údaje vyplňte jen, pokud platí pro všechny nemovitosti. Ostatní zjistí AI z podkladů u každé zvlášť.</p>`;
             }
 
-            for (const [fieldId, field] of Object.entries(config.fields)) {
+            for (const [fieldId, field] of Object.entries(currentFields())) {
                 if (fieldId === 'najemne' && !selectedInputs.includes('najemni_smlouva') && !selectedInputs.includes('najemni_smlouvy')) continue;
 
                 html += '<div class="form-group">';
-                const isRequired = propertyCount === 1 && (fieldId.includes('adresa') || fieldId.includes('plocha') || fieldId.includes('parcelni') || fieldId === 'stav' || fieldId === 'typ_vlastnictvi');
+                const isRequired = false;
 
                 let label = field.label;
                 const tooltipFields = ['kzp', 'kpp', 'gdv_ocekavane', 'najemne_rocni', 'noi', 'obsazenost_komercni', 'stupen_dokonceni', 'naklady_dokonceni', 'adr', 'ebitda'];
@@ -3796,9 +4283,9 @@
 
             form.innerHTML = html;
 
-            // Restore form values
+            // Restore form values (jen pole tohoto formuláře — klíč z importu nesmí trefit jiný prvek stránky)
             for (const [fieldId, value] of Object.entries(formData)) {
-                const el = document.getElementById(fieldId);
+                const el = form.querySelector('#' + CSS.escape(fieldId));
                 if (el) el.value = value;
             }
 
@@ -3832,12 +4319,18 @@
             updatePreview();
         }
 
+        // Přečte údaje z formuláře „Doplnit údaje ručně". Když formulář není vykreslený (jiný krok), údaje
+        // nechá být — jinak by je prázdné čtení smazalo.
         function formDataUpdated() {
-            const config = propertyConfigs[propertyType];
+            const form = document.getElementById('detailForm');
+            if (!propertyConfigs[propertyType] || !form || !form.children.length) {
+                saveState();
+                return;
+            }
             formData = {};
 
-            for (const fieldId of Object.keys(config.fields)) {
-                const element = document.getElementById(fieldId);
+            for (const fieldId of Object.keys(currentFields())) {
+                const element = form.querySelector('#' + CSS.escape(fieldId));
                 if (element) {
                     const value = element.value ? element.value.trim() : '';
                     if (value !== '') {
@@ -3850,14 +4343,12 @@
         }
 
         function updatePreview() {
-            if (!propertyType) return;
+            if (!propertyConfigs[propertyType]) return;
             formDataUpdated();
             try {
-                const preview = buildPrompt().substring(0, 800) + '\n\n[... zbytek promptu ...]';
-                const el2 = document.getElementById('previewContent2');
-                const el3 = document.getElementById('previewContent3');
-                if (el2) el2.textContent = preview;
-                if (el3) el3.textContent = preview;
+                const preview = buildPrompt().substring(0, 800) + '\n\n[... zbytek zadání ...]';
+                const el = document.getElementById('previewContent');
+                if (el) el.textContent = preview;
             } catch (e) {
                 console.warn('Preview update error:', e);
             }
@@ -3872,68 +4363,149 @@
             }
         }
 
+        // Tlačítko „Vytvořit zadání" v kroku Podklady. Do 1. 12. 2026 se tu kontrolovala povinná pole formuláře
+        // a ukazovalo okno „Chybí důležité údaje"; údaje jsou nepovinné (AI je čte z příloh), proto kontrola zmizela.
         function generatePrompt() {
-            const config = propertyConfigs[propertyType];
-            formData = {};
-            const missingFields = [];
+            if (!propertyConfigs[propertyType]) return;
+            formDataUpdated();
+            collectPropertyLabels();
+            const noteEl = document.getElementById('kindNote');
+            if (noteEl && propertyKind === 'other') kindNote = noteEl.value.trim();
 
-            // Collect form data
-            for (const fieldId of Object.keys(config.fields)) {
-                const element = document.getElementById(fieldId);
-                if (element) {
-                    const value = element.value ? element.value.trim() : '';
-                    if (value !== '') {
-                        formData[fieldId] = value;
-                    }
+            const prompt = buildPrompt();
+            document.getElementById('promptText').textContent = prompt;
 
-                    // Víc nemovitostí: pole jsou společná a nepovinná — povinné je jen označení každé nemovitosti
-                    const isRequired = propertyCount === 1 && (fieldId === 'adresa' || fieldId === 'uzitna_plocha' || fieldId === 'plocha' || fieldId === 'plocha_pozemku' || fieldId === 'parcelni_cislo' || fieldId === 'stav' || fieldId === 'typ_vlastnictvi');
-                    if (isRequired && value === '') {
-                        missingFields.push(config.fields[fieldId].label);
-                    }
+            nextStep();
+        }
+
+        // ===== Oddíly zadání podle typu a stavu z průvodce =====
+        // Vkládají se před metodiku motoru (propertyType). I pro ně platí pravidla z 1. 12. 2026: hledá se
+        // nejpravděpodobnější prodejní cena, žádné opatrnostní srážky v hodnotě, rizika zvlášť.
+        function buildKindModule(kind) {
+            let t = '';
+            if (kind === 'multi_house') {
+                t += `## UPŘESNĚNÍ TYPU: DŮM S VÍCE BYTY\n`;
+                t += `Jde o dům s více bytovými jednotkami (vícegenerační dům, městský dům, dům se dvěma až pěti byty) — ne o běžný rodinný dům pro jednu rodinu a ne o velký bytový dům.\n`;
+                t += `- **Počet a stav jednotek**: zjisti, kolik bytů v domě skutečně je, kolik jich je zkolaudovaných a kolik jen stavebně oddělených nebo plánovaných. Nezkolaudované a plánované jednotky neoceňuj jako hotové byty.\n`;
+                t += `- **Srovnání**: hledej prodeje podobných domů s více byty v lokalitě. Běžné rodinné domy a jednotlivé byty použij jen jako doplněk a rozdíl zdůvodni. Součet cen jednotlivých bytů není hodnota domu — dům není rozdělený na jednotky a rozdělení stojí čas a peníze.\n`;
+                t += `- **Výnosová metoda jako kontrola**: je-li dům nebo jeho část pronajatá, spočítej i výnosovou hodnotu (tržní nájemné bytů, obsazenost, náklady vlastníka) a porovnej ji s porovnávací hodnotou.\n`;
+                t += `- **Kdo by dům kupoval**: rodina pro vlastní bydlení, nebo investor kvůli pronájmu? Podle toho zvol váhu metod a uveď to u prodejnosti.\n\n`;
+            } else if (kind === 'office') {
+                t += `## UPŘESNĚNÍ TYPU: KANCELÁŘE\n`;
+                t += `- Třída a standard budovy (A / B / C), stáří technologií (vzduchotechnika, chlazení, výtahy), flexibilita dispozic, parkování a dostupnost MHD\n`;
+                t += `- Nájemní vztahy: zbývající délka smluv, možnosti výpovědi a pobídky nájemcům (nájemní prázdniny, příspěvky na úpravy prostor) — počítej s efektivním nájemným, ne s nominálním\n`;
+                t += `- Neobsazenost kanceláří v dané lokalitě a čas potřebný k pronajmutí volných ploch\n`;
+                t += `- U starších kanceláří ve slabší lokalitě zvaž i jiné využití (například přestavbu na byty) — jen jako scénář, ne v hodnotě\n\n`;
+            } else if (kind === 'retail') {
+                t += `## UPŘESNĚNÍ TYPU: OBCHOD A SLUŽBY\n`;
+                t += `- Druh: samostatná prodejna, retail park, obchodní pasáž, provozovna služeb nebo restaurace; poloha vůči pěším a dopravním tokům, viditelnost, parkování\n`;
+                t += `- Nájemci: síťoví nebo místní, obratové nájemné, délka smluv, závislost na jednom hlavním nájemci\n`;
+                t += `- Nájemné porovnej s obvyklým nájemným v dané ulici nebo zóně\n`;
+                t += `- U restaurací a provozoven odliš hodnotu nemovitosti od hodnoty podniku: vybavení a zavedený provoz do hodnoty nemovitosti nepatří\n`;
+                t += `- Do rizik: přesun nákupů na internet, konkurence nových center, jednoúčelové dispozice\n\n`;
+            } else if (kind === 'logistics') {
+                t += `## UPŘESNĚNÍ TYPU: SKLAD A LOGISTIKA\n`;
+                t += `- Parametry haly: světlá výška, nosnost podlahy, počet ramp a vrat, manipulační plochy, sprinklery, podíl kanceláří; dostupnost dálnice a pracovní síly\n`;
+                t += `- Třída objektu (moderní hala, nebo starší sklad) a možnost dělení pro více nájemců\n`;
+                t += `- Nájemné a výnos porovnej s logistickým trhem v regionu (průmyslové reporty); u staršího skladu mimo hlavní tahy počítej s užší poptávkou a delší dobou pronájmu i prodeje\n\n`;
+            } else if (kind === 'production') {
+                t += `## UPŘESNĚNÍ TYPU: VÝROBA A PRŮMYSLOVÝ AREÁL\n`;
+                t += `- Vlastník areál často sám užívá: nájemné od propojené osoby neber jako tržní, vycházej z tržního nájemného pro daný typ hal\n`;
+                t += `- Jednoúčelové stavby a technologie (jeřábové dráhy, speciální rozvody, lakovny) nemusí mít pro jiného uživatele hodnotu; stroje a výrobní technologie do hodnoty nemovitosti nepatří\n`;
+                t += `- Areál z více budov: oceň využitelné budovy; u zchátralých a nevyužitelných počítej s náklady na odstranění. Uveď rezervu pozemku pro další výstavbu.\n`;
+                t += `- Ekologická zátěž (stará výroba, chemie, pohonné hmoty): vždy uveď, zda je doložený průzkum\n\n`;
+            } else if (kind === 'hostel') {
+                t += `## UPŘESNĚNÍ TYPU: UBYTOVNA\n`;
+                t += `Nejde o hotel pro turisty, ale o ubytovnu (pracovníci firem a agentur, dlouhodobé nebo sociální ubytování). Metodiku hotelu níže použij přiměřeně:\n`;
+                t += `- Místo ceny pokoje pracuj s cenou za lůžko a noc nebo měsíc, s počtem lůžek a jejich obsazeností; doplňkové tržby bývají malé\n`;
+                t += `- Tržby často stojí na několika smlouvách s agenturami nebo zaměstnavateli — zjisti jejich délku a výpovědní lhůty; odchod jednoho odběratele může obsazenost zásadně snížit\n`;
+                t += `- Ověř kolaudaci na ubytovací zařízení, kapacitu podle kolaudace a provozního řádu, požární a hygienické požadavky. Ubytovna v objektu zkolaudovaném k jinému účelu je riziko.\n`;
+                t += `- Regulace: opatření obce (například zóny bez doplatku na bydlení), vztahy s okolím; změna pravidel může provoz omezit nebo ukončit\n`;
+                t += `- Kapitalizační míra bývá vyšší než u hotelu ve stejné lokalitě (méně stabilní příjem) — zdůvodni ji\n`;
+                t += `- Hodnota bez provozu (jiné využití: byty, kanceláře, sklad) je u ubytovny hlavní kontrola\n\n`;
+            } else if (kind === 'nonres_unit') {
+                t += `## UPŘESNĚNÍ TYPU: NEBYTOVÁ JEDNOTKA\n`;
+                t += `Jde o jednotku v domě vymezenou v katastru (obchod, kancelář, ordinace, ateliér, sklad, garážové stání), ne o celou budovu.\n`;
+                t += `- **Metoda**: je-li v lokalitě dost prodejů podobných nebytových jednotek, je primární porovnávací metoda (cena za m²). Je-li jednotka dlouhodobě pronajatá a kupovala by se jako investice, je primární výnosová metoda. Zvol jednu, zdůvodni to a druhou použij jako kontrolu — pořadí metod v metodice níže ber podle toho.\n`;
+                t += `- Způsob užití podle katastru a prohlášení vlastníka proti skutečnému užívání; nebytový prostor nebo „ateliér“ užívaný k bydlení neoceňuj jako byt\n`;
+                t += `- Podíl na společných částech domu a pozemku, příspěvky do fondu oprav, dluhy společenství vlastníků, omezení ve stanovách (druh provozu, provozní doba)\n`;
+                t += `- Poloha v domě (přízemí s výlohou, suterén, patro), samostatný vstup. Možnost změny užívání na byt uveď jen jako scénář, ne v hodnotě.\n\n`;
+            } else if (kind === 'other') {
+                const note = String(kindNote || '').trim();
+                t += `## UPŘESNĚNÍ TYPU: JINÝ OBJEKT\n`;
+                t += note ? `Popis objektu podle zadání: **${note}**\n` : `Popis objektu není zadán — urči z podkladů, o jaký objekt jde.\n`;
+                t += `- Nejdřív urči, o jaký druh nemovitosti jde a kdo by ji kupoval: uživatel pro vlastní provoz, investor kvůli nájmu, nebo developer kvůli pozemku.\n`;
+                t += `- Podle toho zvol primární metodu a zdůvodni ji: výnosová (objekt se pronajímá nebo by se pronajímal), porovnávací (existují prodeje podobných objektů), hodnota pozemku po odečtení nákladů na odstranění stavby (stavba bez využití). Nákladovou metodu s opotřebením použij jen jako kontrolu, nebo když jiná data nejsou.\n`;
+                t += `- Metodiku komerčních nemovitostí níže použij přiměřeně — pořadí metod v ní platí, jen pokud objekt nese nebo může nést nájem.\n`;
+                t += `- Jednoúčelové a speciální stavby mají úzký okruh kupujících: promítni to do doby prodeje a do rizik, ne do hodnoty nad rámec toho, co by zohlednil běžný kupující.\n\n`;
+            } else if (kind === 'land_building') {
+                t += `## UPŘESNĚNÍ TYPU: STAVEBNÍ POZEMEK\n`;
+                t += `Pozemek pro stavbu domu nebo menší stavby. Rozhoduje, co na něm lze skutečně postavit: ověř zařazení v územním plánu, regulativy, přístup z veřejné komunikace a napojení na sítě. Pozemek bez přístupu nebo bez možnosti napojení neoceňuj jako připravenou stavební parcelu.\n\n`;
+            } else if (kind === 'land_development') {
+                t += `## UPŘESNĚNÍ TYPU: POZEMEK PRO DEVELOPMENT\n`;
+                t += `Pozemek kupuje developer kvůli výstavbě projektu (byty, domy, komerční stavby). Hodnotu urči reziduální metodou (níže) a ověř ji porovnáním s prodeji developerských pozemků: cena za m² pozemku a za m² hrubé podlažní plochy, kterou lze postavit.\n`;
+                t += `- **Stav povolování**: jen územní plán / územní studie / územní rozhodnutí / stavební povolení. Čím dál je povolování, tím vyšší hodnota; pozemek bez povolení neoceňuj jako povolený projekt.\n`;
+                t += `- **Podmínky výstavby**: dohoda o parcelaci, plánovací smlouva s obcí, kapacita sítí a komunikací, příspěvky obci, etapizace\n`;
+                t += `- Záměr vlastníka ber jako scénář: oceňuješ pozemek v dnešním stavu, ne hotový projekt\n\n`;
+            } else if (kind === 'land_other') {
+                t += `## UPŘESNĚNÍ TYPU: ZEMĚDĚLSKÁ PŮDA, LES A OSTATNÍ POZEMKY\n`;
+                t += `Pozemky, na kterých platný územní plán výstavbu neumožňuje.\n`;
+                t += `- Oceň je porovnávací metodou podle druhu: orná půda a trvalé travní porosty (Kč/m², bonita BPEJ, velikost a tvar honu, přístup), les (pozemek a porost: dřeviny, věk, zakmenění, kalamity), zahrady, ostatní a vodní plochy\n`;
+                t += `- Pachtovní a nájemní smlouvy: výše pachtovného, délka a výpovědní lhůta — dlouhý pacht zužuje okruh kupujících\n`;
+                t += `- Očekávanou změnu územního plánu do hodnoty nezapočítávej. Uveď ji jen jako scénář s tím, co je doložené (zadání změny, stanovisko obce).\n`;
+                t += `- Omezení: ochrana zemědělského půdního fondu, lesní zákon, chráněná území, záplavová území, ochranná pásma, předkupní práva\n`;
+                t += `- Trh je mělký, kupují hlavně zemědělci a investoři do půdy. Pro věřitele bývá takový pozemek spíš doplňkem zajištění — uveď to v rizicích a v hodnocení zástavy, ne v hodnotě.\n\n`;
+            }
+            return t;
+        }
+
+        // Stav stavby z kroku Stav. „Dokončená" oddíl nemá; „rozestavěná novostavba" má celou vlastní
+        // metodiku (motor under_construction), proto tu také není.
+        function buildStateModule(state) {
+            let t = '';
+            if (propertyType === 'under_construction') return t;
+            if (state === 'before_renovation') {
+                t += `## STAV NEMOVITOSTI: PŘED REKONSTRUKCÍ\n`;
+                t += `Nemovitost je užívaná nebo užívatelná, ale potřebuje rekonstrukci.\n`;
+                t += `- Oceň ji v současném stavu. Stav zohledni jednou: přednostně výběrem srovnání ve stejném stavu (nemovitosti k rekonstrukci), jinak korekcí proti srovnáním v lepším stavu.\n`;
+                t += `- Popiš rozsah potřebné rekonstrukce po částech (střecha, konstrukce, okna, rozvody, topení, interiéry) a orientačně odhadni náklady s uvedením zdroje. Uveď je zvlášť jako informaci — rozdíl ceny mezi stavem před rekonstrukcí a po ní na trhu nemusí odpovídat nákladům.\n`;
+                if (selectedInputs.includes('rozpocet_rekonstrukce')) {
+                    t += `- Přiložený rozpočet nebo nabídku na rekonstrukci ověř proti aktuálním cenám stavebních prací a rozdíl uveď\n`;
                 }
+                t += `- Hodnotu po rekonstrukci uveď jen jako scénář, do tržní hodnoty nepatří.\n\n`;
+            } else if (state === 'in_renovation') {
+                t += `## STAV NEMOVITOSTI: V REKONSTRUKCI\n`;
+                t += `Rekonstrukce probíhá, nebo byla přerušena.\n`;
+                t += `- Zjisti z podkladů a fotografií, co je hotové, co rozpracované a co zbývá; zda práce běží, nebo stojí (od kdy a proč); zda je rekonstrukce povolená nebo ohlášená a zda provedené práce povolení odpovídají\n`;
+                t += `- **Tržní hodnota = hodnota v současném stavu**: cena, za kterou by nemovitost dnes koupil někdo, kdo rekonstrukci dokončí. Urči ji dvěma cestami a porovnej je: a) srovnání s nemovitostmi v podobném rozpracovaném nebo původním stavu; b) hodnota po dokončení minus náklady na dokončení, rezerva na nepředvídané práce a přiměřená odměna kupujícího za čas a riziko\n`;
+                t += `- Náklady na dokončení ověř proti rozpočtu a aktuálním cenám stavebních prací; chybí-li rozpočet, řekni to a pracuj se scénáři\n`;
+                if (selectedInputs.includes('rozpocet_rekonstrukce')) {
+                    t += `- Přiložený rozpočet rekonstrukce použij jako výchozí podklad pro náklady na dokončení; ověř, co z něj je už provedeno a zaplaceno\n`;
+                }
+                if (selectedInputs.includes('povoleni_rekonstrukce')) {
+                    t += `- Z přiloženého povolení nebo ohlášení zjisti povolený rozsah, lhůty a podmínky a porovnej je se skutečným stavem\n`;
+                }
+                if (selectedInputs.includes('soupis_rekonstrukce')) {
+                    t += `- Rozsah hotových prací ověř podle přiloženého soupisu prací a faktur\n`;
+                }
+                t += `- Hodnotu po dokončení uveď zvlášť, jen informativně, a ve strojovém shrnutí ji vyplň do pole HODNOTA_PO_DOKONČENÍ\n`;
+                t += `- Do rizik: nepovolené stavební úpravy, zásahy do nosných konstrukcí, nedokončené rozvody, chybějící doklady o provedených pracích, omezená obyvatelnost během prací\n\n`;
+            } else if (state === 'derelict') {
+                t += `## STAV NEMOVITOSTI: NEUŽÍVATELNÁ NEBO K DEMOLICI\n`;
+                t += `Stavba je neužívatelná, v havarijním stavu nebo určená k odstranění.\n`;
+                t += `- Urči, co by s ní kupující udělal: celková rekonstrukce, nebo odstranění stavby a nová výstavba. Rozhoduje, co dává ekonomický smysl a co dovolí územní plán a památková ochrana.\n`;
+                t += `- **Vychází-li odstranění stavby**: hodnota = hodnota pozemku (porovnávací metoda, zastavitelnost podle územního plánu) minus náklady na demolici a odvoz. Stavba hodnotu nezvyšuje.\n`;
+                t += `- **Vychází-li rekonstrukce**: srovnávej s prodeji ruin a domů k celkové rekonstrukci; jako kontrolu použij hodnotu po rekonstrukci minus náklady, rezervu a odměnu kupujícího\n`;
+                t += `- Ověř statiku, památkovou ochranu (omezuje demolici i přestavbu), přípojky, případné rozhodnutí o odstranění stavby a ekologické zátěže (azbest)\n`;
+                if (selectedInputs.includes('staticky_posudek')) {
+                    t += `- Závěry přiloženého statického posudku uveď a promítni je do volby mezi rekonstrukcí a odstraněním stavby\n`;
+                }
+                if (selectedInputs.includes('rozhodnuti_odstraneni')) {
+                    t += `- Z přiloženého rozhodnutí o odstranění stavby zjisti lhůtu a podmínky; náklady na odstranění započítej\n`;
+                }
+                t += `- Do rizik: úzký okruh kupujících, delší doba prodeje, zabezpečení objektu proti vstupu\n\n`;
             }
-
-            // RD: počet podlaží potřeba pro AI odhad užitné plochy z LV zastavěné
-            if (propertyType === 'house' && propertyCount === 1 && !formData.podlazi) {
-                missingFields.push('Počet podlaží (AI z něj dopočítá užitnou plochu z LV zastavěné)');
-            }
-            for (let i = 0; i < propertyCount && propertyCount > 1; i++) {
-                const labelEl = document.getElementById('property_label_' + (i + 1));
-                if (labelEl) propertyLabels[i] = labelEl.value.trim();
-                if (!(propertyLabels[i] || '').trim()) missingFields.push('Nemovitost ' + (i + 1) + ' — označení / adresa');
-            }
-
-            // S přiloženým posudkem nebo LV vytěží údaje AI z příloh — upozornění na prázdný krok 4 je zbytečné
-            const maPodkladySUdaji = selectedInputs.includes('znalecky_posudek') || selectedInputs.includes('lv');
-            if (missingFields.length > 0 && !maPodkladySUdaji) {
-                showValidationModal(missingFields);
-                return;
-            }
-
-            const prompt = buildPrompt();
-            document.getElementById('promptText').textContent = prompt;
-
-            nextStep();
-        }
-
-        function showValidationModal(missingFields) {
-            const modal = document.getElementById('validationModal');
-            const list = document.getElementById('missingFieldsList');
-            list.innerHTML = missingFields.map(f => `<li>${f}</li>`).join('');
-            modal.classList.add('show');
-        }
-
-        function closeValidationModal() {
-            document.getElementById('validationModal').classList.remove('show');
-        }
-
-        function continueAnyway() {
-            closeValidationModal();
-            const prompt = buildPrompt();
-            document.getElementById('promptText').textContent = prompt;
-
-            nextStep();
+            return t;
         }
 
         function buildPrompt() {
@@ -3953,16 +4525,23 @@
             prompt += `2. **Rizika** (red flags) — právní, technická a tržní rizika, o kterých má věřitel vědět. Uveď je zvlášť a konkrétně.\n\n`;
             prompt += `**Do tržní hodnoty nepřidávej žádné opatrnostní ani bezpečnostní srážky.** Do hodnoty patří jen to, co by zohlednil běžný kupující (stav, poloha, vady, omezení). O výši úvěru a LTV rozhoduje věřitel sám — zástavní hodnotu, bezpečnostní koeficient ani LTV nepočítej a nedoporučuj.\n\n`;
 
+            // Typ a stav z průvodce (skupina → typ → stav). Starší ocenění má typ shodný s dřívějším vnitřním typem.
+            const kind = PROPERTY_KINDS[propertyKind] ? propertyKind : propertyType;
+            const kindName = (PROPERTY_KINDS[kind] && PROPERTY_KINDS[kind].name) || config.name;
+            const state = stateApplies(kind) && PROPERTY_STATES[propertyState] ? propertyState : '';
+            const isPortfolio = propertyType === 'portfolio';
             prompt += `## TYP NEMOVITOSTI\n`;
-            prompt += `**${config.name}**\n\n`;
+            prompt += `**${kindName}**\n`;
+            if (state && kind !== 'under_construction') prompt += `Stav stavby: **${PROPERTY_STATES[state].name.toLowerCase()}**\n`;
+            prompt += `\n`;
 
-            // Víc nemovitostí v jednom ocenění (krok 1) — každá zvlášť, výsledek = součet
+            // Víc nemovitostí v jednom ocenění (krok Typ) — každá zvlášť, výsledek = součet
             if (propertyCount > 1) {
                 prompt += `## POČET NEMOVITOSTÍ: ${propertyCount}\n`;
-                prompt += `Oceňuješ **${propertyCount} ${propertyCount >= 5 ? 'samostatných nemovitostí' : 'samostatné nemovitosti'}** stejného typu najednou — podklady ke všem jsou přiložené:\n`;
+                prompt += `Oceňuješ **${propertyCount} ${propertyCount >= 5 ? 'samostatných nemovitostí' : 'samostatné nemovitosti'}** ${isPortfolio ? 'různých typů' : 'stejného typu'} najednou — podklady ke všem jsou přiložené:\n`;
                 for (let i = 0; i < propertyCount; i++) {
                     const label = (propertyLabels[i] || '').trim();
-                    prompt += `${i + 1}. ${label || 'označení a adresu zjisti z podkladů'}\n`;
+                    prompt += `${i + 1}. ${label || (isPortfolio ? 'typ, označení a adresu zjisti z podkladů' : 'označení a adresu zjisti z podkladů')}\n`;
                 }
                 prompt += `\n**Každou nemovitost oceň samostatně** — vlastní údaje z podkladů, vlastní srovnatelné nemovitosti, vlastní výpočet tržní hodnoty a vlastní rizika. Celková tržní hodnota = součet za všechny nemovitosti. Pokud v podkladech najdeš jiný počet nemovitostí, napiš to hned na začátku odpovědi.\n\n`;
             }
@@ -3999,8 +4578,7 @@
             if (selectedInputs.length > 0) {
                 prompt += `K zadání přikládám tyto podklady:\n`;
                 selectedInputs.forEach(inputId => {
-                    const input = config.inputs.find(i => i.id === inputId);
-                    const label = input ? input.label : GLOBAL_INPUT_LABELS[inputId];
+                    const label = inputLabel(inputId);
                     if (label) prompt += `- ${label}\n`;
                 });
                 prompt += `\nPokud jsou přiložené i další dokumenty, použij je také.\n\n`;
@@ -4008,7 +4586,7 @@
                 prompt += `Podklady nejsou vyjmenované — pokud jsou k zadání přiložené dokumenty, použij je.\n\n`;
             }
 
-            // Krok 4 je volitelný — údaje často nejsou vyplněné, protože jsou v přílohách (posudek, LV)
+            // Formulář „Doplnit údaje ručně" je volitelný — údaje často nejsou vyplněné, protože jsou v přílohách (posudek, LV)
             prompt += `## ÚDAJE ZADANÉ UŽIVATELEM\n`;
             const zadaneUdaje = Object.entries(formData).filter(([key, value]) => config.fields[key] && value);
             if (zadaneUdaje.length > 0) {
@@ -4068,13 +4646,16 @@
             // Dřívější prodej téže nemovitosti: povinná kontrola bez ohledu na stáří. Podnět: dům koupený 2020
             // za 4,3 mil. Kč vyšel napoprvé jen o pár procent nad tehdejší cenou (Martin 1. 12. 2026).
             prompt += `## DŘÍVĚJŠÍ PRODEJ TÉTO NEMOVITOSTI (zvláštní kontrola)\n`;
+            if (selectedInputs.includes('drivejsi_prodej')) {
+                prompt += `Přikládám doklad o dřívějším prodeji této nemovitosti (kupní smlouvu nebo jiný nabývací titul) — zpracuj ho podle bodů níže.\n`;
+            }
             prompt += `Pokud podklady nebo zadání uvádějí dřívější prodej této nemovitosti (kupní smlouva, nabývací titul na LV, cenový údaj z katastru, posudek), zpracuj ho bez ohledu na stáří:\n`;
             prompt += `- datum, cena, rozsah převodu (celek / podíl), vztah stran a stav nemovitosti tehdy a dnes;\n`;
             prompt += `- převeď tehdejší cenu na dnešek podle doloženého vývoje cen v dané lokalitě a segmentu (uveď zdroj a použitou změnu) a porovnej ji se svým odhadem;\n`;
             prompt += `- rozdíl věcně vysvětli. Vyjde-li tvůj odhad pod tehdejší cenou převedenou na dnešek, uveď konkrétní důvody (zhoršení stavu, tehdejší cena nad trhem, jiný rozsah převodu, propojené osoby). Pokud je nenajdeš, svůj odhad přehodnoť.\n`;
             prompt += `Dřívější prodej není základ ocenění, je to kontrola.\n\n`;
 
-            // Výpis prodejů z REAS z přihlášeného účtu (krok 3) — bez přihlášení AI většinu prodejů nevidí
+            // Výpis prodejů z REAS z přihlášeného účtu (krok Podklady) — bez přihlášení AI většinu prodejů nevidí
             if (selectedInputs.includes('reas_prodeje')) {
                 prompt += `## VÝPIS PRODEJŮ Z REAS\n`;
                 prompt += `Přikládám výpis realizovaných prodejů z REAS z přihlášeného účtu — obsahuje i prodeje, které bez přihlášení neuvidíš. Použij ho jako hlavní zdroj srovnatelných prodejů: vyber ty, které se oceňované nemovitosti podobají, přednostně z posledních 6 měsíců (starší podle pravidel pro stáří dat výše). U každého uveď odkaz na detail prodeje, pokud ho výpis obsahuje; jinak adresu a datum prodeje.\n\n`;
@@ -4086,6 +4667,10 @@
                 prompt += `## CENOVÝ ÚDAJ Z KATASTRU (CENOVÁ MAPA)\n`;
                 prompt += `Přikládám údaj z cenové mapy ČÚZK — realizovaný převod této nemovitosti nebo srovnatelné nemovitosti v lokalitě, evidovaný v katastru. Je to doložená prodejní cena: použij ji jako srovnání, a jde-li o tuto nemovitost, jako dřívější prodej podle pravidel výše. Ověř okolnosti, které cenu mohly vychýlit (propojené osoby, tíseň prodávajícího, převod podílu, nepeněžní plnění), a u staršího převodu udělej časovou korekci. Vlastní ocenění udělej nezávisle a rozdíl proti této ceně vysvětli.\n\n`;
             }
+
+            // Upřesnění podle typu a stavu z průvodce — před metodikou motoru, která se podle nich čte
+            prompt += buildKindModule(kind);
+            prompt += buildStateModule(state);
 
             // Specifické instrukce podle typu
             if (propertyType === 'land') {
@@ -4102,7 +4687,8 @@
                 prompt += `- Výsledek: Cena za m² × Výměra pozemku\n`;
                 prompt += `- **Soubor pozemků různého druhu nebo využití** (stavební plochy, zemědělská půda, les, voda, pozemky pod stavbami, ochranná pásma): rozděl výměru na části podle využití a každou část oceň vlastní cenou za m² — nezastavitelnou část cenou pro její druh, ne cenou stavebního pozemku; výsledek = součet částí, od kterého odečti náklady na demolici staveb, sanaci nebo vyvolané investice, pokud jsou potřeba (rozdělení uveď v Souhrnu)\n\n`;
 
-                const maRezidualniMetodu = !!(formData.developer_projekt && formData.developer_projekt.includes('Ano'));
+                // Pozemek pro development (typ z průvodce) má reziduální metodu vždy; u staršího typu „Pozemek" podle formuláře
+                const maRezidualniMetodu = kind === 'land_development' || !!(formData.developer_projekt && formData.developer_projekt.includes('Ano'));
                 if (maRezidualniMetodu) {
                     prompt += `### 2. REZIDUÁLNÍ METODA (Developerský projekt)\n`;
                     prompt += `**KRITICKÉ**: Tento pozemek je určen pro developerský projekt. Proveď reverzní kalkulaci:\n\n`;
@@ -4133,6 +4719,11 @@
                     prompt += `- Je projekt stále rentabilní?\n\n`;
                 }
 
+                if (kind === 'land_other') {
+                    // Zemědělská půda, les a ostatní: zastavitelnost se nepočítá, jen ověřuje
+                    prompt += `### ${maRezidualniMetodu ? 3 : 2}. OVĚŘENÍ ÚZEMNÍHO PLÁNU\n`;
+                    prompt += `Ověř v územním plánu obce funkční využití pozemků a to, že nejsou zastavitelné. Je-li některá část zastavitelná nebo leží v zastavěném území, oceň ji zvlášť podle pravidla o souboru pozemků různého druhu výše.\n`;
+                } else {
                 prompt += `### ${maRezidualniMetodu ? 3 : 2}. ANALÝZA ZASTAVITELNOSTI (Development Potential)\n`;
                 if (formData.kzp || formData.kpp) {
                     prompt += `Z územního plánu:\n`;
@@ -4148,6 +4739,7 @@
                     }
                 } else {
                     prompt += `**ÚKOL**: Zjisti regulativy (KZP, KPP, výšková hladina) z územního plánu obce — z přiloženého ÚP nebo online. Pokud nejsou dostupné, odhadni zastavitelnost podle obvyklých regulativů v lokalitě a uveď to.\n`;
+                }
                 }
                 prompt += `\n`;
 
@@ -4218,7 +4810,7 @@
                     prompt += `Protože jde o odhad (ne přesné měření z půdorysu), promítni nejistotu do rozpětí hodnoty a do jistoty ocenění. Žádnou srážku z tržní hodnoty kvůli tomu nedělej.\n\n`;
                 }
 
-                // Výnosová metoda i bez kroku 4 — nájemné může být jen v přiložené nájemní smlouvě
+                // Výnosová metoda i bez ručně zadaných údajů — nájemné může být jen v přiložené nájemní smlouvě
                 if (formData.najemne || selectedInputs.includes('najemni_smlouva')) {
                     prompt += `### 3. VÝNOSOVÁ METODA (Sekundární)\n`;
                     prompt += `Nemovitost je pronajímána.\n\n`;
@@ -4259,7 +4851,10 @@
             if (propertyType === 'commercial') {
                 prompt += `## METODIKA OCENĚNÍ KOMERČNÍCH NEMOVITOSTÍ\n\n`;
                 prompt += `### 1. VÝNOSOVÁ METODA (DCF - Primární)\n`;
-                prompt += `**KRITICKÉ**: Pro komerční nemovitosti je výnosová metoda dominantní!\n\n`;
+                // Nebytová jednotka a „jiný objekt" si primární metodu volí podle oddílu Upřesnění typu výše
+                prompt += (kind === 'nonres_unit' || kind === 'other')
+                    ? `Výnosová metoda je primární, pokud nemovitost nese nebo může nést nájem a kupovala by se jako investice — viz Upřesnění typu výše.\n\n`
+                    : `**KRITICKÉ**: Pro komerční nemovitosti je výnosová metoda dominantní!\n\n`;
                 prompt += `**Krok 1 - Hrubý příjem**:\n`;
                 if (formData.najemne_rocni) {
                     prompt += `- Roční nájemné: ${formData.najemne_rocni} Kč\n`;
@@ -4268,7 +4863,7 @@
                         prompt += `- Efektivní příjem = ${formData.najemne_rocni} × (${formData.obsazenost}/100)\n`;
                     }
                 } else {
-                    // Krok 4 bývá prázdný — nájemné je v přiložených nájemních smlouvách
+                    // Formulář bývá prázdný — nájemné je v přiložených nájemních smlouvách
                     prompt += `- Nájemné nebylo zadáno — zjisti ho z přiložených nájemních smluv; pokud nejsou, odhadni tržní nájemné pro daný typ a lokalitu (Kč/m²/měsíc) a uveď zdroj\n`;
                     prompt += `- Efektivní příjem = roční nájemné × obsazenost (obsazenost zjisti z podkladů, jinak použij tržní)\n`;
                 }
@@ -4488,8 +5083,17 @@
             // Rozestavěný projekt — oceňuje se současný stav (as-is); výstavbu věřitel nefinancuje
             if (propertyType === 'under_construction') {
                 prompt += `## METODIKA OCENĚNÍ ROZESTAVĚNÉHO PROJEKTU\n\n`;
+                // Co se staví — typ z průvodce (starší ocenění typu „Rozestavěný projekt" ho nemá)
+                const built = (kind !== 'under_construction' && PROPERTY_KINDS[kind]) ? PROPERTY_KINDS[kind] : null;
+                if (built) {
+                    prompt += `Staví se: **${built.name}**. Hodnotu po dokončení urči způsobem, který tomuto typu odpovídá (krok 1 reziduální metody).\n\n`;
+                    prompt += buildKindModule(kind) ? `Oddíl Upřesnění typu výše použij pro hodnotu po dokončení.\n\n` : '';
+                }
                 prompt += `**KRITICKÉ**: Oceňuješ projekt v **současném, nedokončeném stavu** (as-is). **Tržní hodnota = cena, za kterou by rozestavěný projekt dnes koupil investor, který ho dokončí.** Hodnotu po dokončení počítáš jen jako mezikrok a uvádíš ji zvlášť. Věřitel půjčuje proti současnému stavu — dokončení stavby nefinancuje a nesmí s ním počítat.\n`;
                 prompt += `Vyhledej aktuální tržní data z veřejně dostupných zdrojů (realizované prodeje: reas.cz; inzeráty: sreality.cz, bezrealitky.cz; ceníky developerů; cenové mapy) podle pravidel pro srovnatelné nemovitosti výše. Nepoužívej pouze svá tréninková data.\n\n`;
+                if (built && (built.base === 'commercial' || built.base === 'industrial' || built.base === 'hotel')) {
+                    prompt += `U komerčních a provozních staveb použij pro nájemné a výnosy i tržní reporty realitních poradců (CBRE, JLL, Colliers, Cushman & Wakefield).\n\n`;
+                }
 
                 prompt += `### 1. STAV VÝSTAVBY (podklad pro všechny metody)\n`;
                 prompt += `U každé stavby (každého domu) zjisti z podkladů:\n`;
@@ -4509,9 +5113,21 @@
                 prompt += `### 2. REZIDUÁLNÍ METODA (Primární)\n`;
                 prompt += `Hodnota rozestavěného projektu = co investorovi zbude z hodnoty po dokončení po odečtení nákladů na dokončení, rizik a jeho zisku.\n\n`;
                 prompt += `**Krok 1 - Hodnota po dokončení (GDV)**:\n`;
-                prompt += `- Oceň každý dům / jednotku v dokončeném stavu porovnávací metodou — srovnávej s novostavbami v lokalitě (realizované prodeje, ceníky developerů, inzeráty)\n`;
+                // Způsob určení hodnoty po dokončení podle toho, co se staví
+                const builtBase = built ? built.base : '';
+                if (builtBase === 'commercial' || builtBase === 'industrial') {
+                    prompt += `- Hodnotu po dokončení urči výnosovou metodou ze stabilizovaného nájemného po dokončení a pronajmutí (tržní nájemné × pronajímatelná plocha × obvyklá obsazenost, tržní kapitalizační míra); odečti dobu a náklady pronajmutí. Doložené předpronájmy zohledni.\n`;
+                } else if (builtBase === 'hotel') {
+                    prompt += `- Hodnotu po dokončení urči výnosovou metodou ze stabilizovaného provozu po rozjezdu (obvykle 2–3 roky); ztrátu z rozjezdu odečti\n`;
+                } else if (builtBase === 'apartment_building' || builtBase === 'mixed_use') {
+                    prompt += `- Hodnotu po dokončení urči podle doloženého záměru: při prodeji po jednotkách součtem cen jednotek (porovnávací metoda, novostavby v lokalitě), při ponechání domu k pronájmu výnosovou metodou. Není-li záměr jasný, uveď obojí.\n`;
+                } else {
+                    prompt += `- Oceň každý dům / jednotku v dokončeném stavu porovnávací metodou — srovnávej s novostavbami v lokalitě (realizované prodeje, ceníky developerů, inzeráty)\n`;
+                }
                 prompt += `- Nabídkové ceny uprav podle pravidel pro srovnatelné nemovitosti výše — žádná plošná srážka; doložené prodeje neupravuj\n`;
-                prompt += `- GDV = součet hodnot všech domů / jednotek po dokončení\n`;
+                prompt += (builtBase === 'commercial' || builtBase === 'industrial' || builtBase === 'hotel')
+                    ? `- GDV = hodnota celé stavby po dokončení (u více budov součet)\n`
+                    : `- GDV = součet hodnot všech domů / jednotek po dokončení\n`;
                 if (formData.gdv_ocekavane) {
                     prompt += `- Uživatel uvádí očekávanou prodejní cenu po dokončení: ${formData.gdv_ocekavane} Kč — OVĚŘ, zda odpovídá tržním cenám v lokalitě!\n`;
                 }
@@ -4652,6 +5268,34 @@
                 prompt += `6. **Právní vady**: zástavy, exekuce, věcná břemena; dlouhodobé nájemní smlouvy, které omezí nového vlastníka\n\n`;
             }
 
+            // Soubor různých nemovitostí (od 1. 12. 2026): typ a stav každé nemovitosti určí AI z podkladů
+            // a ocení ji metodou, která tomu typu odpovídá
+            if (propertyType === 'portfolio') {
+                prompt += `## METODIKA OCENĚNÍ SOUBORU RŮZNÝCH NEMOVITOSTÍ\n\n`;
+                prompt += `Soubor obsahuje nemovitosti různých typů. Vyhledej aktuální tržní data z veřejně dostupných zdrojů podle pravidel pro srovnatelné nemovitosti výše. Nepoužívej pouze svá tréninková data.\n\n`;
+                prompt += `### 1. TYP A STAV KAŽDÉ NEMOVITOSTI\n`;
+                prompt += `U každé nemovitosti urči z podkladů:\n`;
+                prompt += `- **typ**: byt, rodinný dům, dům s více byty, bytový dům, rekreační objekt, kanceláře, obchod a služby, sklad, výroba, hotel, ubytovna, polyfunkční dům, nebytová jednotka, stavební pozemek, pozemek pro development, zemědělská půda nebo les, jiný objekt\n`;
+                prompt += `- **stav** (u staveb): dokončená, před rekonstrukcí, v rekonstrukci, rozestavěná, neužívatelná nebo k demolici\n\n`;
+                prompt += `### 2. METODA PODLE TYPU\n`;
+                prompt += `- Byt, rodinný dům, dům s více byty, rekreační objekt, nebytová jednotka: porovnávací metoda; výnosová jako kontrola, pokud je nemovitost pronajatá\n`;
+                prompt += `- Bytový dům: výnosová a porovnávací metoda rovnocenně\n`;
+                prompt += `- Kanceláře, obchod a služby, sklad, výroba, komerční část polyfunkčního domu: výnosová metoda (NOI / kapitalizační míra), porovnávací jako kontrola\n`;
+                prompt += `- Hotel, ubytovna: výnosová metoda z udržitelného provozního zisku nebo z nájemného; hodnotu bez provozu uveď zvlášť\n`;
+                prompt += `- Stavební pozemek: porovnávací metoda podle zastavitelnosti v územním plánu; pozemek pro development: reziduální metoda\n`;
+                prompt += `- Zemědělská půda a les: porovnávací metoda podle druhu pozemku (bonita, porost, pacht); očekávanou změnu územního plánu do hodnoty nezapočítávej\n`;
+                prompt += `- Rozestavěná stavba: reziduální metoda (hodnota po dokončení minus náklady na dokončení, rezerva, vedlejší náklady a zisk investora, který stavbu dokončí); hodnota po dokončení jen informativně\n`;
+                prompt += `- Stavba před rekonstrukcí nebo v rekonstrukci: hodnota v současném stavu; stav zohledni jednou. Neužívatelná stavba: hodnota pozemku minus náklady na odstranění, nebo srovnání s prodeji staveb k celkové rekonstrukci.\n\n`;
+                prompt += `### 3. CO PATŘÍ K SOBĚ\n`;
+                prompt += `- Pozemky, které tvoří s domem jeden funkční celek (pozemek pod stavbou, zahrada, příjezd), oceň společně s domem jako jednu nemovitost. Nemovitosti, které jdou prodat samostatně, oceň zvlášť.\n`;
+                prompt += `- Uveď, zda by se soubor prodával po částech, nebo vcelku, a zda součet jednotlivých hodnot odpovídá ceně při prodeji vcelku. Množstevní slevu nepoužívej automaticky — jen pokud ji doložíš (úzký okruh kupujících celku).\n\n`;
+                prompt += `## RED FLAGS - SOUBOR NEMOVITOSTÍ\n`;
+                prompt += `1. **Právní vady u každé nemovitosti zvlášť**: zástavy, exekuce, věcná břemena, předkupní práva\n`;
+                prompt += `2. **Vlastnictví**: různí vlastníci nebo spoluvlastnické podíly; zajištění musí zahrnout vše, co k sobě funkčně patří (přístup, sítě)\n`;
+                prompt += `3. **Vzájemná závislost**: přístup k jedné nemovitosti přes jinou, společné přípojky\n`;
+                prompt += `4. **Nemovitosti s nízkou likviditou** (zemědělská půda, les, jednoúčelové stavby): v hodnocení zástavy je označ zvlášť\n\n`;
+            }
+
             // Závěrečné instrukce
             prompt += `## ZÁVĚREČNÝ VÝSTUP\n\n`;
             prompt += `Strukturuj svou odpověď následovně:\n\n`;
@@ -4659,6 +5303,9 @@
             prompt += `- Typ, lokalita, klíčové parametry; skutečný charakter a současný stav nemovitosti (viz Zařazení a stav)\n`;
             if (propertyCount > 1) {
                 prompt += `- **Každou nemovitost zvlášť** (Nemovitost 1 až ${propertyCount}) — totéž členění i v dalších sekcích\n`;
+            }
+            if (isPortfolio) {
+                prompt += `- U každé nemovitosti uveď její typ, stav a metodu, kterou ji oceňuješ\n`;
             }
             if (propertyType === 'house') {
                 prompt += `- **Plochy domu v m²**: podlahová plocha (součet podlahových ploch všech podlaží), užitná plocha (skutečná plocha místností, bez přepočtu), případně započitatelná plocha (vážený součet, pokud s ním počítáš cenu za m²) a plocha pozemku (výměra pozemků domu podle LV) — u každé uveď, z čeho vychází (podklad, nebo odhad ze zastavěné plochy)${propertyCount > 1 ? '; u každého domu zvlášť' : ''}\n`;
@@ -4698,6 +5345,8 @@
                 prompt += `- **PRAVIDLO pro bytový dům**: Obě metody (výnosová i porovnávací) jsou primární a rovnocenné. Výslednou hodnotu stanov jako vážený průměr — pokud se výsledky liší o méně než 15 %, použij 50/50. Při větší odchylce zdůvodni, které metodě dáváš vyšší váhu a proč.\n`;
             } else if (propertyType === 'under_construction') {
                 prompt += `- **PRAVIDLO pro rozestavěný projekt**: Finální tržní hodnota (v současném stavu) = výsledek reziduální metody. Nákladová metoda a srovnání s rozestavěnými stavbami slouží jako kontrola; rozdíl nad 20 % vysvětli. Hodnota po dokončení se do tržní hodnoty nepromítá — uveď ji zvlášť.\n`;
+            } else if (isPortfolio) {
+                prompt += `- **PRAVIDLO pro soubor nemovitostí**: u každé nemovitosti stanov finální tržní hodnotu primární metodou jejího typu (viz metodika souboru); další metody slouží jako kontrola a rozdíl nad 20 % vysvětli. Celková tržní hodnota = součet nemovitostí.\n`;
             } else {
                 prompt += `- **PRAVIDLO**: Finální tržní hodnotu stanov na základě **primární metody** pro daný typ nemovitosti. Sekundární metody slouží jako kontrola — uveď jejich výsledky, ale neprůměruj je automaticky s primární metodou.\n`;
                 prompt += `- Pokud sekundární metoda ukazuje výrazně odlišný výsledek (odchylka > 20%), najdi a uveď důvod odchylky.\n`;
@@ -4787,6 +5436,11 @@
                     prompt += `PLOCHA_POZEMKU: [m², pouze číslo — výměra pozemků projektu podle LV]\n`;
                 }
             }
+            // Stav „v rekonstrukci": hodnota po dokončení rekonstrukce jen informativně (aplikace ji ukáže jako u rozestavěného projektu)
+            const vRekonstrukci = state === 'in_renovation' && propertyType !== 'under_construction';
+            if (vRekonstrukci) {
+                prompt += `HODNOTA_PO_DOKONČENÍ: [číslo v Kč, pouze číslo — tržní hodnota po dokončení rekonstrukce, jen informativně${multi ? '; součet za všechny nemovitosti' : ''}]\n`;
+            }
             if (propertyType === 'hotel') {
                 // Aplikace ukazuje hodnotu bez provozu (AI_EXTRA_FIELDS) — dolní hranice pro věřitele
                 prompt += multi
@@ -4802,9 +5456,14 @@
             if (multi) {
                 // Rozpis po nemovitostech — aplikace z něj skládá rozpis ve srovnání, obrázku, exportu a e-mailu
                 for (let i = 1; i <= propertyCount; i++) {
-                    prompt += `NEMOVITOST_${i}: [krátké označení — adresa nebo LV / parcela]\n`;
+                    prompt += isPortfolio
+                        ? `NEMOVITOST_${i}: [typ a krátké označení — např. Rodinný dům, Lipová 12 / LV 345]\n`
+                        : `NEMOVITOST_${i}: [krátké označení — adresa nebo LV / parcela]\n`;
                     prompt += `TRŽNÍ_HODNOTA_${i}: [číslo v Kč, pouze číslo]\n`;
                     prompt += `HODNOCENÍ_ZÁSTAVY_${i}: [Vhodná / Podmíněně vhodná / Nevhodná]\n`;
+                    if (vRekonstrukci) {
+                        prompt += `HODNOTA_PO_DOKONČENÍ_${i}: [číslo v Kč, pouze číslo — po dokončení rekonstrukce, jen informativně]\n`;
+                    }
                     if (propertyType === 'house') {
                         prompt += `PODLAHOVÁ_PLOCHA_${i}: [m², pouze číslo — součet podlahových ploch všech podlaží]\n`;
                         prompt += `UŽITNÁ_PLOCHA_${i}: [m², pouze číslo — skutečná užitná plocha bez přepočtu]\n`;
@@ -4833,7 +5492,7 @@
         function copyPrompt() {
             const promptText = document.getElementById('promptText').textContent;
             navigator.clipboard.writeText(promptText).then(() => {
-                showToast('Prompt zkopírován do schránky!', 'success');
+                showToast('Zadání zkopírováno do schránky', 'success');
             }).catch(err => {
                 console.error('Chyba:', err);
                 showToast('Chyba při kopírování', 'error');
@@ -4866,7 +5525,7 @@
         function openInChatGPT() {
             const prompt = document.getElementById('promptText').textContent;
             navigator.clipboard.writeText(prompt).then(() => {
-                showToast('Prompt zkopírován do schránky');
+                showToast('Zadání zkopírováno do schránky');
                 setTimeout(() => openAiTab('https://chat.openai.com/'), 500);
             });
         }
@@ -4874,7 +5533,7 @@
         function openInClaude() {
             const prompt = document.getElementById('promptText').textContent;
             navigator.clipboard.writeText(prompt).then(() => {
-                showToast('Prompt zkopírován do schránky');
+                showToast('Zadání zkopírováno do schránky');
                 setTimeout(() => openAiTab('https://claude.ai/new'), 500);
             });
         }
@@ -4909,7 +5568,7 @@
             printWindow.document.write(`
                 <html>
                 <head>
-                    <title>Valuace - ${propertyType}</title>
+                    <title>Zadání ocenění – ${valuationTypeName()}</title>
                     <style>
                         body { font-family: monospace; white-space: pre-wrap; padding: 20px; }
                         @media print { body { margin: 0; } }
@@ -4925,10 +5584,10 @@
 
 
         function goToComparisonStep() {
-            currentStep = 6;
-            if (!visitedSteps.includes(6)) visitedSteps.push(6);
+            currentStep = STEP.COMPARE;
+            if (!visitedSteps.includes(STEP.COMPARE)) visitedSteps.push(STEP.COMPARE);
             updateStepIndicator();
-            showSection(6);
+            showSection(STEP.COMPARE);
             populatePropertySummary();
             saveState();
         }
@@ -4940,7 +5599,7 @@
             const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             let html = '';
             // Když user pracuje s načteným uloženým případem, ukaž jeho název + datum,
-            // ať se v krok 6 (AI valuace) vyzná a neaktualizuje špatný záznam.
+            // ať se v kroku Srovnání vyzná a neaktualizuje špatný záznam.
             if (editingId) {
                 try {
                     const saved = JSON.parse(localStorage.getItem('saved-valuations') || '[]');
@@ -4955,7 +5614,8 @@
                     }
                 } catch (e) { /* ignore — fallback to no banner */ }
             }
-            html += `<div class="property-summary-item"><span class="summary-label">Typ</span><span class="summary-value">${esc(config.name)}</span></div>`;
+            // Typ se stavem z průvodce („Rodinný dům · před rekonstrukcí"); starší ocenění má název jako dřív
+            html += `<div class="property-summary-item"><span class="summary-label">Typ</span><span class="summary-value">${esc(kindDisplayName(propertyKind || propertyType, propertyState) || config.name)}</span></div>`;
             if (propertyCount > 1) {
                 html += `<div class="property-summary-item"><span class="summary-label">Počet nemovitostí</span><span class="summary-value">${propertyCount}</span></div>`;
                 for (let i = 0; i < propertyCount; i++) {
@@ -5487,7 +6147,7 @@
 
         function exportComparisonMD() {
             const config = propertyConfigs[propertyType];
-            let md = '# Srovnání AI valuací\n\n';
+            let md = '# Srovnání výsledků AI\n\n';
             md += `## Nemovitost\n`;
             md += `- **Typ**: ${valuationTypeName(config)}\n`;
             if (propertyCount > 1) {
@@ -5624,7 +6284,7 @@
             return t && t === t.toUpperCase() ? t.toLowerCase() : t;
         }
 
-        // Údaje z kroku 4 v pořadí formuláře (stejná podmínka pro nájemné jako populateDetailForm)
+        // Údaje z formuláře „Doplnit údaje ručně" v jeho pořadí (stejná podmínka pro nájemné jako populateDetailForm)
         function reviewPropertyFacts(config) {
             const facts = [];
             for (const [fieldId, field] of Object.entries(config.fields)) {
@@ -5649,7 +6309,7 @@
             const rows = withData.filter(s => emailIncluded[s] !== false).map(s => ({ label: aiLabels[s], d: aiParsedData[s] }));
             const excluded = withData.filter(s => emailIncluded[s] === false).map(s => aiLabels[s]);
 
-            // Průměr a rozdíl jen ze zahrnutých AI (stejný výpočet jako finální shrnutí v kroku 6)
+            // Průměr a rozdíl jen ze zahrnutých AI (stejný výpočet jako finální shrnutí v kroku Srovnání)
             const trzni = rows.map(r => r.d.trzniHodnota).filter(v => v);
             let summary = '';
             if (trzni.length >= 2) {
@@ -5841,7 +6501,7 @@
 
         // Obrázek ocenění (PNG) ke sdílení — samostatná tmavá karta: hlavička případu, podklady,
         // klíčová čísla, srovnání AI a rizika. Vykreslí se mimo obrazovku přes html2canvas
-        // (scale 2 pro ostrost) a po vykreslení se odstraní; stránka kroku 6 zůstává beze změny.
+        // (scale 2 pro ostrost) a po vykreslení se odstraní; stránka kroku Srovnání zůstává beze změny.
         async function exportComparisonAsImage() {
             if (typeof html2canvas === 'undefined') {
                 showToast('Knihovna pro export se ještě načítá, zkuste znovu za chvíli');
@@ -5856,7 +6516,7 @@
             showToast('Generuji obrázek...');
 
             const config = propertyConfigs[propertyType];
-            const typeNameDisplay = (config && config.name) || propertyType || '';
+            const typeNameDisplay = kindDisplayName(propertyKind || propertyType, propertyState) || (config && config.name) || propertyType || '';
             const address = formData.adresa || '';
             const card = buildValuationExportCard(sources, getSavedValuationName());
             document.body.appendChild(card);
@@ -5956,11 +6616,8 @@
             }
             const meta = [valuationTypeName(config), purposeLabels[loanPurpose], 'ocenění ' + datum].filter(Boolean).join(' · ');
 
-            // Podklady k ocenění = co je zaškrtnuté v kroku 3
-            const docs = selectedInputs.map(id => {
-                const input = (config.inputs || []).find(i => i.id === id);
-                return input ? input.label : GLOBAL_INPUT_LABELS[id];
-            }).filter(Boolean);
+            // Podklady k ocenění = co je zaškrtnuté v kroku Podklady
+            const docs = selectedInputs.map(id => inputLabel(id)).filter(Boolean);
 
             // Klíčová čísla
             const trzni = data.map(x => x.d.trzniHodnota).filter(v => v);
@@ -6157,7 +6814,13 @@
                 name: name,
                 notes: notes || null,
                 propertyType: propertyType,
-                propertyTypeName: config?.name || propertyType,
+                // Zobrazený název typu se stavem; u staršího ocenění (typ = dřívější vnitřní typ) vyjde stejně jako dřív
+                propertyTypeName: kindDisplayName(propertyKind || propertyType, propertyState) || config?.name || propertyType,
+                // Výběr z průvodce (od 1. 12. 2026); starší ocenění tyto položky nemají a doplní je selectionFrom
+                group: propertyGroup,
+                kind: propertyKind,
+                state: propertyState,
+                kindNote: kindNote || null,
                 loanPurpose: loanPurpose,
                 formData: { ...formData },
                 selectedInputs: [...selectedInputs],
@@ -6693,29 +7356,28 @@
                 }
             }
 
-            // Pamatovat, který case byl načtený — musí být nastaveno PŘED showSection(6),
+            // Pamatovat, který case byl načtený — musí být nastaveno PŘED otevřením kroku Srovnání,
             // aby populatePropertySummary mohlo vykreslit "Pracujete s uloženým případem" banner
             editingId = id;
 
-            // Restore property type
+            // Restore property type. Motor (propertyType) je vždy ten uložený; skupinu, typ a stav má ocenění
+            // od 1. 12. 2026, u staršího je doplní selectionFrom (typ = dřívější vnitřní typ).
+            const sel = selectionFrom({ propertyType: item.propertyType, kind: item.kind, state: item.state });
             propertyType = item.propertyType;
-            document.querySelectorAll('.property-type-card').forEach(card => card.classList.remove('selected'));
-            const selectedCard = document.querySelector(`[onclick="selectPropertyType('${item.propertyType}')"]`);
-            if (selectedCard) selectedCard.classList.add('selected');
+            propertyKind = sel.kind;
+            propertyState = sel.state;
+            propertyGroup = sel.group;
+            kindNote = typeof item.kindNote === 'string' ? item.kindNote : '';
 
             // Restore loan purpose
             loanPurpose = item.loanPurpose || '';
-            if (loanPurpose) {
-                document.querySelectorAll('.purpose-card').forEach(card => card.classList.remove('selected'));
-                const purposeCard = document.querySelector(`[onclick="selectLoanPurpose('${loanPurpose}')"]`);
-                if (purposeCard) purposeCard.classList.add('selected');
-            }
 
             // Restore form data with type validation
             formData = (item.formData && typeof item.formData === 'object' && !Array.isArray(item.formData)) ? item.formData : {};
             selectedInputs = Array.isArray(item.selectedInputs) ? item.selectedInputs : [];
-            // Víc nemovitostí — starší ocenění počet nemají (= 1)
+            // Víc nemovitostí — starší ocenění počet nemají (= 1); soubor nemovitostí má vždy aspoň dvě
             propertyCount = clampPropertyCount(item.propertyCount);
+            if (propertyType === 'portfolio' && propertyCount < 2) propertyCount = 2;
             propertyLabels = Array.isArray(item.propertyLabels) ? item.propertyLabels.map(l => String(l || '')) : [];
             syncPropertyCountUI();
 
@@ -6724,11 +7386,17 @@
                 document.getElementById('promptText').textContent = item.prompt;
             }
 
-            // Navigate to Step 6
-            currentStep = 6;
-            visitedSteps = [1, 2, 3, 4, 5, 6];
+            // Krok Podklady se při návratu k němu vykreslí znovu z údajů tohoto ocenění
+            const detailFormEl = document.getElementById('detailForm');
+            if (detailFormEl) detailFormEl.innerHTML = '';
+            const inputsGridEl = document.getElementById('inputsGrid');
+            if (inputsGridEl) inputsGridEl.innerHTML = '';
+
+            // Otevřít krok Srovnání; všechny kroky platné pro tento typ jsou „navštívené" (jde se k nim vrátit)
+            currentStep = STEP.COMPARE;
+            visitedSteps = activeSteps().slice();
             updateStepIndicator();
-            showSection(6);
+            showSection(STEP.COMPARE);
             populatePropertySummary();
 
             // Restore AI raw outputs into textareas
@@ -6776,9 +7444,6 @@
             if (e.key === 'Escape') {
                 closeSaveValuationDialog();
                 closeCompareDialog();
-                // Statické okno „Chybí důležité údaje" jen skrýt — dřív se odstranilo z DOM
-                // a „Vygenerovat" pak do obnovení stránky nic nedělalo
-                closeValidationModal();
                 // Dynamický dialog poznámek (vzniká při každém otevření) se maže
                 const notesModal = document.getElementById('notesEditDialog');
                 if (notesModal) notesModal.remove();
@@ -7372,15 +8037,19 @@
         }
 
         function resetGenerator() {
-            currentStep = 1;
+            currentStep = STEP.GROUP;
             propertyType = '';
+            propertyGroup = '';
+            propertyKind = '';
+            propertyState = '';
+            kindNote = '';
             loanPurpose = '';
             selectedInputs = [];
             formData = {};
             propertyCount = 1;
             propertyLabels = [];
             syncPropertyCountUI();
-            visitedSteps = [1];
+            visitedSteps = [STEP.GROUP];
             aiParsedData = { chatgpt: null, claude: null, gemini: null };
             editingId = null; // fresh case → save dialog vyrobí nový záznam, ne update
             savedContentKey = null;
@@ -7393,64 +8062,60 @@
             }
             emailIncluded = { chatgpt: true, claude: true, gemini: true };
             updateEmailIncludeToggles();
-            const step6Textareas = document.querySelectorAll('#step6 textarea');
-            step6Textareas.forEach(ta => ta.value = '');
+            const compareTextareas = document.querySelectorAll('#step7 textarea');
+            compareTextareas.forEach(ta => ta.value = '');
             document.getElementById('comparisonTableWrapper').style.display = 'none';
             document.getElementById('aiSummarySection').style.display = 'none';
             document.getElementById('valuationChartSection').style.display = 'none';
-            document.querySelectorAll('.property-type-card').forEach(card => {
-                card.classList.remove('selected');
-            });
-            document.querySelectorAll('.purpose-card').forEach(card => {
-                card.classList.remove('selected');
-            });
-            document.getElementById('step1Next').disabled = true;
-            document.getElementById('step2Next').disabled = true;
+            // Karty a tlačítka Pokračovat podle vyprázdněného výběru
+            syncSelectionUI();
             // Reset compare and filter state
             compareSelectedIds.clear();
             filterSearchText = '';
             filterPropertyType = '';
             const floatingBar = document.getElementById('compareFloatingBar');
             if (floatingBar) floatingBar.classList.add('hidden');
-            // Bullet-proof čištění zbytků v step 6 (manual fallback inputs, status indikátory)
+            // Bullet-proof čištění zbytků v kroku Srovnání (manual fallback inputs, status indikátory)
             // a výsledných panelech (promptText, propertySummary) — aby nezůstaly artefakty
             // z předchozí valuace, když user začíná nový case.
-            document.querySelectorAll('#step6 input').forEach(i => {
+            document.querySelectorAll('#step7 input').forEach(i => {
                 if (i.type === 'number' || i.type === 'text') i.value = '';
             });
-            document.querySelectorAll('#step6 .parse-status').forEach(s => {
+            document.querySelectorAll('#step7 .parse-status').forEach(s => {
                 s.className = 'parse-status waiting';
                 s.textContent = 'Čeká na vložení výstupu...';
             });
-            document.querySelectorAll('#step6 .manual-fallback').forEach(el => {
+            document.querySelectorAll('#step7 .manual-fallback').forEach(el => {
                 el.style.display = 'none';
             });
             const promptTextEl = document.getElementById('promptText');
             if (promptTextEl) promptTextEl.textContent = '';
             const propertySummaryEl = document.getElementById('propertySummary');
             if (propertySummaryEl) propertySummaryEl.innerHTML = '';
-            // Čištění kroku 3 (checkboxy materiálů) — bez vyčištění zde drží UI předchozí
-            // výběr až do návratu na step 3, který by repopulate spustil
+            // Čištění kroku Podklady: mřížka podkladů, formulář „Doplnit údaje ručně", označení nemovitostí
+            // a popis objektu — bez vyčištění by UI drželo předchozí ocenění až do dalšího vykreslení kroku
             const inputsGridEl = document.getElementById('inputsGrid');
             if (inputsGridEl) inputsGridEl.innerHTML = '';
-            // Čištění kroku 4 (formulář s detaily) — populateDetailForm jinak nereaguje
-            // pokud propertyType je zatím prázdný
             const detailFormEl = document.getElementById('detailForm');
             if (detailFormEl) detailFormEl.innerHTML = '';
-            // Reset live preview textů v krocích 3 a 5
-            const previewDefault = 'Náhled se zobrazí, jakmile vyplníte údaje...';
-            const pc2 = document.getElementById('previewContent2');
-            if (pc2) pc2.textContent = previewDefault;
-            const pc3 = document.getElementById('previewContent3');
-            if (pc3) pc3.textContent = previewDefault;
+            const labelsBoxEl = document.getElementById('propertyLabelsBox');
+            if (labelsBoxEl) labelsBoxEl.innerHTML = '';
+            const kindNoteEl = document.getElementById('kindNote');
+            if (kindNoteEl) kindNoteEl.value = '';
+            const kindNoteBoxEl = document.getElementById('kindNoteBox');
+            if (kindNoteBoxEl) kindNoteBoxEl.hidden = true;
+            setManualSectionOpen(false);
+            // Reset náhledu zadání v kroku Podklady
+            const previewEl = document.getElementById('previewContent');
+            if (previewEl) previewEl.textContent = 'Náhled se zobrazí, jakmile vyberete typ nemovitosti...';
             // Zavřít otevřené preview-panel (uživatel by jinak po vstupu na nový case
             // viděl rozbalený panel, který tam zbyl z předchozí valuace)
             document.querySelectorAll('.preview-panel.show').forEach(p => p.classList.remove('show'));
             document.querySelectorAll('.preview-toggle').forEach(t => t.classList.add('collapsed'));
             updateStepIndicator();
-            showSection(1);
+            showSection(STEP.GROUP);
             // Starší rozdělanou práci, kterou ještě nabízí proužek, nové ocenění nemaže (zahodí ji až tlačítko Zahodit
-            // nebo postup nového ocenění do kroku 2)
+            // nebo postup nového ocenění do kroku Podklady)
             if (!pendingResume) {
                 try { sessionStorage.removeItem('prompt-gen-state'); } catch (e) { /* ignore */ }
             }
@@ -7465,9 +8130,9 @@
             btn.querySelector('span').textContent = isExpanded ? 'Sbalit' : 'Rozbalit';
         }
 
-        // Auto-save form on input
+        // Auto-save form on input (krok Podklady; formDataUpdated samo pozná, jestli je formulář vykreslený)
         document.addEventListener('change', () => {
-            if (currentStep === 3) {
+            if (currentStep === STEP.INPUTS) {
                 formDataUpdated();
             }
         });

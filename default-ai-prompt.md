@@ -1,10 +1,10 @@
 # Zadání pro AI: vzor (R-E Prompt Generator, verze zadání 2)
 
 > **Tohle je vzor, ne zdroj.** Zadání staví funkce `buildPrompt()` v `real-estate-prompt-generator.html`
-> a pro každý typ nemovitosti, účel úvěru a přiložené podklady vypadá jinak. Nástroj tento soubor nenačítá.
+> a pro každý typ nemovitosti, stav stavby, účel úvěru a přiložené podklady vypadá jinak. Nástroj tento soubor nenačítá.
 >
-> Vzor níže: rodinný dům, bezúčelový úvěr, zaškrtnuté všechny podklady, žádné ručně zadané údaje,
-> stav k 1. 12. 2026. Obnovení vzoru: `zkus.sh zadani` v projektu aplikace
+> Vzor níže: rodinný dům, dokončený, bezúčelový úvěr, zaškrtnuté všechny podklady, žádné ručně zadané údaje,
+> stav k 1. 12. 2026 (průvodce skupina → typ → stav). Obnovení vzoru: `zkus.sh zadani` v projektu aplikace
 > (`../Investment Tools - aplikace/sestav/`), výsledek pro typ `house`.
 
 ## Zásady verze 2 (Martin, 1. 12. 2026)
@@ -18,6 +18,15 @@
 - Dřívější prodej téže nemovitosti je povinná kontrola.
 - Strojové shrnutí na konci má `VERZE_ZADÁNÍ: 2`, rozpětí (`TRŽNÍ_HODNOTA_OD`, `TRŽNÍ_HODNOTA_DO`),
   `JISTOTA` a `DOBA_PRODEJE`. Starší uložená ocenění (verze 1 se zástavní hodnotou) nástroj čte a ukazuje dál.
+
+## Typ a stav z průvodce
+
+- Pod typem je řádek „Stav stavby“ (u pozemků a u souboru nemovitostí chybí).
+- Některé typy mají před metodikou oddíl „Upřesnění typu“: dům s více byty, kanceláře, obchod a služby,
+  sklad a logistika, výroba a průmyslový areál, ubytovna, nebytová jednotka, jiný objekt a všechny tři typy pozemků.
+- Stavy před rekonstrukcí, v rekonstrukci a neužívatelná nebo k demolici mají oddíl „Stav nemovitosti“.
+  Rozestavěná novostavba používá metodiku rozestavěného projektu (hodnota v současném stavu, hodnota po dokončení zvlášť).
+- Soubor různých nemovitostí má vlastní metodiku: typ a stav každé nemovitosti určí AI z podkladů.
 
 Návrh a zdůvodnění: `claude-workspace/specs/2026-12-01-re-generator-prestavba-design.md`.
 
@@ -39,6 +48,7 @@ Tvůj úkol má dvě části:
 
 ## TYP NEMOVITOSTI
 **Rodinný dům**
+Stav stavby: **dokončená**
 
 ## ÚČEL FINANCOVÁNÍ
 **Bezúčelový úvěr** — Standardní ocenění pro účely zajištění úvěru.
@@ -57,6 +67,7 @@ K zadání přikládám tyto podklady:
 - Kolaudace
 - Cenová mapa CUZK
 - Výpis prodejů z REAS
+- Doklad o dřívějším prodeji
 
 Pokud jsou přiložené i další dokumenty, použij je také.
 
@@ -101,6 +112,7 @@ Nezadány — všechny údaje o nemovitosti zjisti z přiložených podkladů.
 - **Rekonstrukce**: náklad na opravu není totéž co rozdíl v tržní hodnotě. Tvoří-li podstatnou část korekce rekonstrukce, porovnej ji s realistickým rozpočtem dokončení, časem a rizikem. Chybí-li rozpočet, řekni to a pracuj se scénáři; položkové náklady nevymýšlej.
 
 ## DŘÍVĚJŠÍ PRODEJ TÉTO NEMOVITOSTI (zvláštní kontrola)
+Přikládám doklad o dřívějším prodeji této nemovitosti (kupní smlouvu nebo jiný nabývací titul) — zpracuj ho podle bodů níže.
 Pokud podklady nebo zadání uvádějí dřívější prodej této nemovitosti (kupní smlouva, nabývací titul na LV, cenový údaj z katastru, posudek), zpracuj ho bez ohledu na stáří:
 - datum, cena, rozsah převodu (celek / podíl), vztah stran a stav nemovitosti tehdy a dnes;
 - převeď tehdejší cenu na dnešek podle doloženého vývoje cen v dané lokalitě a segmentu (uveď zdroj a použitou změnu) a porovnej ji se svým odhadem;
