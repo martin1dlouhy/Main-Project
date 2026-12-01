@@ -541,20 +541,6 @@
             display: none;
         }
 
-
-        .safety-coefficient-input {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .safety-coefficient-input label {
-            margin-bottom: 8px;
-        }
-
-        .safety-coefficient-input input {
-            width: 100%;
-        }
-
         /* Checkboxes */
         .checkbox-grid {
             display: grid;
@@ -1064,6 +1050,61 @@
         .loaded-case-banner .loaded-case-meta {
             font-size: 12px;
             color: var(--text-secondary);
+        }
+
+        /* Proužek v kroku 1: rozdělané ocenění z tohoto okna. Příchod do nástroje začíná vždy novým
+           oceněním; rozdělanou práci jde jedním kliknutím obnovit, nebo zahodit (Martin 1. 12. 2026). */
+        .resume-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 14px 18px;
+            margin-bottom: 24px;
+            background: var(--accent-light);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+        }
+        .resume-bar[hidden] { display: none; }
+        .resume-bar-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+        .resume-bar-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .resume-bar-name {
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+        .resume-bar-actions {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        /* Tlačítka v proužku a v hlavičce stránky: nižší a s okrajem podle design systému
+           (obecné .btn této stránky má výšku 54 px a okraj ruší) */
+        .resume-bar-actions .btn,
+        .app-actions .btn {
+            min-height: 0;
+            border: 1px solid transparent;
+        }
+        .resume-bar-actions .btn-secondary,
+        .app-actions .btn-secondary {
+            border-color: var(--line-strong);
+        }
+        .resume-bar-actions .btn-secondary:hover,
+        .app-actions .btn-secondary:hover {
+            border-color: var(--accent);
         }
 
         /* Step 1 Collapsible Panels */
@@ -2265,8 +2306,11 @@
 <div class="app-head">
   <div class="app-head-left">
     <div class="eyebrow">Osobní · AI valuace</div>
-    <h1 class="app-title" onclick="startNewValuation()" style="cursor:pointer" title="Klikni pro novou valuaci">R-E Prompt <em>Generator</em></h1>
-    <p class="app-sub">Profesionální AI valuace nemovitostí pro zástavní financování. 6-krokový wizard, bankovní metodika, identifikace red flags.</p>
+    <h1 class="app-title" onclick="startNewValuation()" style="cursor:pointer" title="Začít nové ocenění">R-E Prompt <em>Generator</em></h1>
+    <p class="app-sub">AI ocenění nemovitostí pro zajištění úvěru: nestranná tržní hodnota a upozornění na rizika. Průvodce v šesti krocích.</p>
+  </div>
+  <div class="app-actions">
+    <button type="button" class="btn btn-secondary btn-sm" onclick="startNewValuation()">Nové ocenění</button>
   </div>
 </div>
 
@@ -2309,6 +2353,16 @@
 
         <!-- STEP 1 -->
         <div class="section active" id="step1">
+            <div class="resume-bar" id="resumeBar" hidden>
+                <div class="resume-bar-text">
+                    <span class="resume-bar-label">Rozpracované ocenění</span>
+                    <span class="resume-bar-name" id="resumeBarName"></span>
+                </div>
+                <div class="resume-bar-actions">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="resumeValuation()">Pokračovat</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="discardResume()">Zahodit</button>
+                </div>
+            </div>
             <div class="property-type-grid">
                 <div class="property-type-card" onclick="selectPropertyType('land')" role="button" tabindex="0" aria-label="Vybrat typ: Pozemek" onkeydown="if(event.key==='Enter' || event.key===' ') {event.preventDefault(); selectPropertyType('land');}">
                     <div class="property-icon">
@@ -2565,10 +2619,10 @@
         <!-- STEP 5 (formerly STEP 4) -->
         <div class="section" id="step5">
             <div class="result-section">
-                <h2>AI Prompt pro bankovní valuaci</h2>
+                <h2>AI prompt pro ocenění nemovitosti</h2>
 
                 <div class="info-box">
-                    <strong>Návod:</strong> Zkopírujte tento prompt a vložte ho do ChatGPT a Claude. AI vám poskytne profesionální ocenění včetně zástavní hodnoty pro dluhové financování.
+                    <strong>Návod:</strong> Zkopírujte tento prompt a vložte ho do ChatGPT a Claude spolu s podklady. AI odhadne tržní hodnotu nemovitosti a upozorní na rizika.
                 </div>
 
                 <div class="prompt-output" id="promptText"></div>
@@ -2635,7 +2689,7 @@
                         <path d="M6 2l6 6-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
-                <button class="btn btn-secondary" onclick="resetGenerator()">Nová valuace</button>
+                <button class="btn btn-secondary" onclick="startNewValuation()">Nové ocenění</button>
             </div>
         </div>
 
@@ -2659,8 +2713,6 @@
                     <div class="manual-fallback" id="manualChatGPT" style="display:none;">
                         <label>Tržní hodnota (Kč)</label>
                         <input type="number" id="manualTrzniChatGPT" placeholder="např. 8200000" oninput="updateComparisonTable()">
-                        <label>Zástavní hodnota (Kč)</label>
-                        <input type="number" id="manualZastavniChatGPT" placeholder="např. 6560000" oninput="updateComparisonTable()">
                     </div>
                     <label class="email-include" id="emailIncludeChatGPT" hidden>
                         <input type="checkbox" class="compare-checkbox" checked onchange="setEmailInclude('chatgpt', this.checked)">
@@ -2678,8 +2730,6 @@
                     <div class="manual-fallback" id="manualClaude" style="display:none;">
                         <label>Tržní hodnota (Kč)</label>
                         <input type="number" id="manualTrzniClaude" placeholder="např. 8200000" oninput="updateComparisonTable()">
-                        <label>Zástavní hodnota (Kč)</label>
-                        <input type="number" id="manualZastavniClaude" placeholder="např. 6560000" oninput="updateComparisonTable()">
                     </div>
                     <label class="email-include" id="emailIncludeClaude" hidden>
                         <input type="checkbox" class="compare-checkbox" checked onchange="setEmailInclude('claude', this.checked)">
@@ -2751,7 +2801,7 @@
                     </svg>
                     Zpět
                 </button>
-                <button class="btn btn-secondary" onclick="resetGenerator()">Nová valuace</button>
+                <button class="btn btn-secondary" onclick="startNewValuation()">Nové ocenění</button>
             </div>
         </div>
     </div>
@@ -2829,6 +2879,10 @@
         let filterSearchText = '';
         let filterPropertyType = '';
         let editingId = null; // ID načteného case (loadSavedValuation); null = fresh, nový case
+        // Rozdělané ocenění tohoto okna — viz loadState / saveState (deklarace tady: loadState běží už při startu skriptu)
+        const STEP_NAMES = ['Typ', 'Účel', 'Vstupy', 'Údaje', 'Prompt', 'Srovnání'];
+        let pendingResume = null;    // uložený stav, který čeká na Pokračovat / Zahodit
+        let savedContentKey = null;  // otisk obsahu při posledním uložení nebo načtení uloženého ocenění
         let safetyCoefficients = {
             apartment: 0.80,
             house: 0.70,
@@ -2856,12 +2910,36 @@
         // Doplňkové údaje ze shrnutí AI — řádek se ukáže, jen když ho má aspoň jedna AI.
         // Plochy: rodinný dům a rozestavěný projekt; hodnota po dokončení a stupeň dokončení: rozestavěný projekt;
         // hodnota bez provozu: hotel; výměra celkem, zastavitelná část a rozpis podle druhu pozemku (LV): pozemek.
+        // Nejvyšší úvěr = tržní hodnota × 70 % (strop LTV; nižší LTV si věřitel určuje sám — Martin 1. 12. 2026).
+        // Od zadání verze 2 AI zástavní hodnotu, koeficient ani LTV nepočítá; aplikace místo nich ukazuje tento údaj.
+        // Starší uložená ocenění (verze 1) zástavní hodnotu, koeficient a doporučené LTV ukazují dál.
+        const MAX_LTV = 0.70;
+        // Pevné mezery: v úzkém sloupci tabulky se popisek zalomí před závorkou, ne mezi „70" a „%"
+        const MAX_LOAN_LABEL = 'Nejvyšší úvěr (LTV 70 %)';
+        const MAX_LOAN_AVG_LABEL = 'Nejvyšší úvěr z průměru (LTV 70 %)';
+        function maxLoan(trzni) {
+            return trzni ? trzni * MAX_LTV : null;
+        }
+        // Rozpětí odhadu jedné AI: „7,8–8,6 mil. Kč" (od milionu), jinak v korunách
+        function formatRange(r) {
+            if (!r || !r.od || !r.do) return '—';
+            if (r.do < 1e6) return formatKc(r.od) + ' – ' + formatKc(r.do);
+            const mil = (n) => (n / 1e6).toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+            return mil(r.od) + '–' + mil(r.do) + ' mil. Kč';
+        }
+        // „6–9" → „6–9 měsíců"; text od AI s jednotkou nechat být
+        function formatSaleTime(v) {
+            const t = String(v == null ? '' : v).trim();
+            return /^[\d\s.,–—-]+$/.test(t) ? t + ' měsíců' : t;
+        }
         const AI_EXTRA_FIELDS = [
+            { key: 'rozpetiTrzni', label: 'Rozpětí odhadu', short: 'Rozpětí', fmt: formatRange },
             { key: 'hodnotaPoDokonceni', label: 'Hodnota po dokončení', short: 'Po dokončení', fmt: formatKc },
             { key: 'stupenDokonceni', label: 'Stupeň dokončení', short: 'Dokončeno', fmt: formatPct },
             { key: 'hodnotaBezProvozu', label: 'Hodnota bez provozu', short: 'Bez provozu', fmt: formatKc },
             { key: 'podlahovaPlocha', label: 'Podlahová plocha', short: 'Podlahová', fmt: formatM2 },
             { key: 'uzitnaPlocha', label: 'Užitná plocha', short: 'Užitná', fmt: formatM2 },
+            { key: 'zapocitatelnaPlocha', label: 'Započitatelná plocha', short: 'Započitatelná', fmt: formatM2 },
             { key: 'plochaPozemku', label: 'Plocha pozemku', short: 'Pozemek', fmt: formatM2 },
             { key: 'vymeraCelkem', label: 'Výměra pozemků celkem', short: 'Výměra', fmt: formatM2 },
             { key: 'vymeraZastavitelna', label: 'Z toho zastavitelná', short: 'Zastavitelná', fmt: formatM2 },
@@ -3204,7 +3282,8 @@
                     if (data) {
                         // Nové ocenění k případu vždy začíná čistě — okno otevřené z Dashboardu (window.open)
                         // může zdědit rozpracovanou valuaci ze záložky, ze které se otevíralo
-                        if (data.valuationId == null) resetGenerator();
+                        // (rozdělanou práci z tohoto okna proto zahodit — jinak by se po „Pokračovat“ připsala k tomuto případu)
+                        if (data.valuationId == null) { discardResume(); resetGenerator(); }
                         window.__dashCaseId = data.caseId || null;
                         // Ocenění, se kterým byla appka otevřena — vazba na případ platí jen pro něj
                         // (loadSavedValuation ji u jiného ocenění zapomene)
@@ -3236,66 +3315,209 @@
             }
         })();
 
+        // ===== Rozdělané ocenění tohoto okna (sessionStorage) =====
+        // Příchod do nástroje začíná VŽDY novým oceněním v kroku 1. Rozdělanou práci z tohoto okna nabídne
+        // proužek „Rozpracované ocenění“ (Pokračovat / Zahodit). Dřív se stav při každém načtení stránky
+        // obnovil sám: na webu to vadilo jen ve stejné záložce, v desktopové aplikaci (jedno okno po celou
+        // dobu běhu) se ale Martin vracel do 4. kroku staré valuace, i když chtěl novou (1. 12. 2026).
+        // Historie: do 21. 10. 2026 localStorage + Google Drive (state.json) — nové okno natáhlo cizí valuaci.
+        // Proměnné pendingResume, savedContentKey a STEP_NAMES jsou deklarované nahoře u ostatního stavu.
+
+        function aiRawOutputs() {
+            const val = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+            return { chatgpt: val('aiOutputChatGPT'), claude: val('aiOutputClaude') };
+        }
+
+        function manualValues() {
+            const val = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
+            return { chatgpt: val('manualTrzniChatGPT'), claude: val('manualTrzniClaude') };
+        }
+
+        // Otisk obsahu ocenění (bez čísla kroku): pozná, jestli se od uložení něco změnilo
+        function stateContentKey() {
+            const text = JSON.stringify([propertyType, loanPurpose, selectedInputs, formData, propertyCount, propertyLabels, aiRawOutputs(), manualValues()]);
+            let h = 5381;
+            for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+            return text.length + ':' + h;
+        }
+
         function loadState() {
-            // Rozpracovaná valuace patří jen k této záložce (sessionStorage): obnovení stránky nebo odskok
-            // na Dashboard a zpět ji zachová, nové okno začne čistě. Dřív localStorage + Google Drive
-            // (state.json) — nové okno pak natáhlo údaje z předchozí valuace (Martin 21. 10. 2026).
             try { localStorage.removeItem('prompt-gen-state'); } catch (e) { /* starý klíč — jen úklid */ }
             let saved = null;
             try { saved = sessionStorage.getItem('prompt-gen-state'); } catch (e) { /* úložiště nedostupné */ }
-            if (saved) {
-                let state;
-                try {
-                    state = JSON.parse(saved);
-                } catch (e) {
-                    console.error('Corrupted saved state, resetting:', e);
-                    try { sessionStorage.removeItem('prompt-gen-state'); } catch (e2) { /* ignore */ }
-                    return;
-                }
-                propertyType = state.propertyType || '';
-                loanPurpose = state.loanPurpose || '';
-                selectedInputs = state.selectedInputs || [];
-                formData = state.formData || {};
-                currentStep = state.currentStep || 1;
-                propertyCount = clampPropertyCount(state.propertyCount);
-                propertyLabels = Array.isArray(state.propertyLabels) ? state.propertyLabels.map(l => String(l || '')) : [];
-                syncPropertyCountUI();
-                // Restore property type selection UI
-                if (propertyType) {
-                    document.querySelectorAll('.property-type-card').forEach(card => {
-                        if (card.getAttribute('onclick') && card.getAttribute('onclick').includes("'" + propertyType + "'")) {
-                            card.classList.add('selected');
-                        }
-                    });
-                    document.getElementById('step1Next').disabled = false;
-                }
-                // Restore loan purpose selection UI
-                if (loanPurpose) {
-                    document.querySelectorAll('.purpose-card').forEach(card => {
-                        if (card.getAttribute('onclick') && card.getAttribute('onclick').includes("'" + loanPurpose + "'")) {
-                            card.classList.add('selected');
-                        }
-                    });
-                    document.getElementById('step2Next').disabled = false;
-                }
-                // Restore visited steps
-                for (let i = 1; i <= currentStep; i++) {
-                    if (!visitedSteps.includes(i)) visitedSteps.push(i);
-                }
-                // Show correct section
-                showSection(currentStep);
+            if (!saved) return;
+            let state;
+            try {
+                state = JSON.parse(saved);
+            } catch (e) {
+                console.error('Corrupted saved state, resetting:', e);
+                try { sessionStorage.removeItem('prompt-gen-state'); } catch (e2) { /* ignore */ }
+                return;
             }
+            // Nic rozdělaného, nebo uložené ocenění beze změny od uložení → čistý začátek bez nabídky
+            if (!stateHasWork(state) || state.done) {
+                try { sessionStorage.removeItem('prompt-gen-state'); } catch (e) { /* ignore */ }
+                return;
+            }
+            pendingResume = state;
+            showResumeBar(state);
+        }
+
+        // Je ve stavu něco, o co by byla škoda přijít? Samotný typ vybraný v kroku 1 rozdělaná práce není.
+        function stateHasWork(state) {
+            if (!state || typeof state !== 'object') return false;
+            const raw = state.aiRaw || {};
+            if (raw.chatgpt || raw.claude) return true;
+            if (!state.propertyType) return false;
+            const fd = (state.formData && typeof state.formData === 'object') ? state.formData : {};
+            const filled = Object.keys(fd).some(k => String(fd[k] == null ? '' : fd[k]).trim() !== '');
+            return stateStep(state) > 1 || !!state.loanPurpose || filled
+                || (Array.isArray(state.selectedInputs) && state.selectedInputs.length > 0);
+        }
+
+        // Krok, ve kterém rozdělaná práce pokračuje: nejdál dosažený. Návrat na dřívější krok (třeba na krok 1
+        // kvůli otevření uloženého ocenění) práci nevrací na začátek. Starší stavy údaj nemají → aktuální krok.
+        function stateStep(state) {
+            const n = Math.max(parseInt(state.currentStep, 10) || 1, parseInt(state.furthestStep, 10) || 1);
+            return Math.min(6, Math.max(1, n));
+        }
+
+        function showResumeBar(state) {
+            const bar = document.getElementById('resumeBar');
+            const nameEl = document.getElementById('resumeBarName');
+            if (!bar || !nameEl) return;
+            const step = stateStep(state);
+            const parts = [];
+            let savedItem = null;
+            if (state.editingId != null) {
+                try { savedItem = JSON.parse(localStorage.getItem('saved-valuations') || '[]').find(v => v.id === state.editingId) || null; } catch (e) { /* bez názvu */ }
+            }
+            if (savedItem && savedItem.name) {
+                parts.push(String(savedItem.name) + ' (neuložené změny)');
+            } else {
+                const config = propertyConfigs[state.propertyType];
+                const count = clampPropertyCount(state.propertyCount);
+                parts.push((count > 1 ? count + '× ' : '') + (config ? config.name : 'Ocenění'));
+                const labels = Array.isArray(state.propertyLabels) ? state.propertyLabels.map(l => String(l || '').trim()).filter(Boolean) : [];
+                const where = (state.formData && state.formData.adresa) || labels.join(', ');
+                if (where) parts.push(String(where));
+            }
+            parts.push('krok ' + step + ' (' + STEP_NAMES[step - 1] + ')');
+            nameEl.textContent = parts.join(' · ');
+            bar.hidden = false;
+        }
+
+        function hideResumeBar() {
+            const bar = document.getElementById('resumeBar');
+            if (bar) bar.hidden = true;
+        }
+
+        function resumeValuation() {
+            const state = pendingResume;
+            if (!state) return;
+            pendingResume = null;
+            hideResumeBar();
+            applyState(state);
+            showToast('Pokračujete v rozpracovaném ocenění');
+        }
+
+        function discardResume() {
+            pendingResume = null;
+            hideResumeBar();
+            try { sessionStorage.removeItem('prompt-gen-state'); } catch (e) { /* ignore */ }
+        }
+
+        // Obnoví rozdělané ocenění z uloženého stavu (tlačítko Pokračovat)
+        function applyState(state) {
+            document.querySelectorAll('.property-type-card').forEach(card => card.classList.remove('selected'));
+            propertyType = propertyConfigs[state.propertyType] ? state.propertyType : '';
+            loanPurpose = state.loanPurpose || '';
+            selectedInputs = Array.isArray(state.selectedInputs) ? state.selectedInputs : [];
+            formData = (state.formData && typeof state.formData === 'object' && !Array.isArray(state.formData)) ? state.formData : {};
+            currentStep = propertyType ? stateStep(state) : 1;
+            propertyCount = clampPropertyCount(state.propertyCount);
+            propertyLabels = Array.isArray(state.propertyLabels) ? state.propertyLabels.map(l => String(l || '')) : [];
+            syncPropertyCountUI();
+            // Restore property type selection UI
+            if (propertyType) {
+                document.querySelectorAll('.property-type-card:not(.purpose-card)').forEach(card => {
+                    if (card.getAttribute('onclick') && card.getAttribute('onclick').includes("'" + propertyType + "'")) {
+                        card.classList.add('selected');
+                    }
+                });
+            }
+            document.getElementById('step1Next').disabled = !propertyType;
+            // Restore loan purpose selection UI
+            if (loanPurpose) {
+                document.querySelectorAll('.purpose-card').forEach(card => {
+                    if (card.getAttribute('onclick') && card.getAttribute('onclick').includes("'" + loanPurpose + "'")) {
+                        card.classList.add('selected');
+                    }
+                });
+            }
+            document.getElementById('step2Next').disabled = !loanPurpose;
+
+            // Uložené ocenění, se kterým se pracovalo — jen pokud v seznamu ještě je (jinak by Uložit přepsalo cizí záznam)
+            let savedItem = null;
+            if (state.editingId != null) {
+                try { savedItem = JSON.parse(localStorage.getItem('saved-valuations') || '[]').find(v => v.id === state.editingId) || null; } catch (e) { /* nové ocenění */ }
+            }
+            editingId = savedItem ? savedItem.id : null;
+            savedContentKey = savedItem ? (state.savedKey || null) : null;
+
+            // Formuláře kroků 3 a 4 vykreslit znovu z obnovených údajů
+            const detailFormEl = document.getElementById('detailForm');
+            if (detailFormEl) detailFormEl.innerHTML = '';
+            const inputsGridEl = document.getElementById('inputsGrid');
+            if (inputsGridEl) inputsGridEl.innerHTML = '';
+
+            // Zadání: u uloženého ocenění to, se kterým vzniklo; jinak znovu sestavit z údajů
+            const promptEl = document.getElementById('promptText');
+            if (promptEl) promptEl.textContent = currentStep >= 5 ? ((savedItem && savedItem.prompt) || buildPrompt()) : '';
+
+            // Vložené výstupy AI a ručně zadané hodnoty
+            const raw = state.aiRaw || {};
+            document.getElementById('aiOutputChatGPT').value = raw.chatgpt || '';
+            document.getElementById('aiOutputClaude').value = raw.claude || '';
+            const manual = state.manual || {};
+            const manualChatGPT = document.getElementById('manualTrzniChatGPT');
+            const manualClaude = document.getElementById('manualTrzniClaude');
+            if (manualChatGPT) manualChatGPT.value = manual.chatgpt || '';
+            if (manualClaude) manualClaude.value = manual.claude || '';
+            emailIncluded = { chatgpt: true, claude: true, gemini: true };
+            aiParsedData = { chatgpt: null, claude: null, gemini: null };
+
+            visitedSteps = [];
+            for (let i = 1; i <= currentStep; i++) visitedSteps.push(i);
+            updateStepIndicator();
+            showSection(currentStep);
+            parseAIOutput('chatgpt');
+            parseAIOutput('claude');
+            saveState();
         }
 
         function saveState() {
+            // true = uložené ocenění beze změny od uložení → při příštím příchodu se nenabízí
+            const done = savedContentKey != null && savedContentKey === stateContentKey();
+            // Dokud proužek nabízí starší rozdělanou práci, nepřepisovat ji: nové ocenění ještě nepostoupilo
+            // z kroku 1 (klepnutí na typ omylem), nebo je jen otevřené uložené ocenění beze změny (prohlížení).
+            if (pendingResume && (currentStep === 1 || done)) return;
+            pendingResume = null;
+            hideResumeBar();
             const state = {
                 propertyType,
                 loanPurpose,
                 selectedInputs,
                 formData,
                 currentStep,
+                furthestStep: Math.max.apply(null, [currentStep].concat(visitedSteps.filter(n => typeof n === 'number'))),
                 propertyCount,
-                propertyLabels
+                propertyLabels,
+                editingId,
+                aiRaw: aiRawOutputs(),
+                manual: manualValues(),
+                savedKey: savedContentKey,
+                done
             };
             try { sessionStorage.setItem('prompt-gen-state', JSON.stringify(state)); } catch (e) { /* plné nebo zakázané úložiště nesmí rozbít appku */ }
         }
@@ -3569,26 +3791,8 @@
                 html += '</div>';
             }
 
-            // Add safety coefficients section
-            html += `
-                <div class="collapsible-section">
-                    <div class="collapsible-header" onclick="toggleCollapsible(event)">
-                        <span>Bezpečnostní koeficienty</span>
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
-                            <path d="M6 2l6 6-6 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </div>
-                    <div class="collapsible-content hidden">
-                        <div class="safety-coefficient-input">
-                            <label for="safety_coef">${config.name}</label>
-                            <div class="number-input-wrapper">
-                                <input type="number" id="safety_coef" min="0" max="1" step="0.01" value="${safetyCoefficients[propertyType]}" onchange="updateSafetyCoefficient()">
-                                <div class="number-controls"><button type="button" onclick="stepNumber('safety_coef', 1)" aria-label="Zvýšit">▲</button><button type="button" onclick="stepNumber('safety_coef', -1)" aria-label="Snížit">▼</button></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
+            // Bezpečnostní koeficienty tu do 1. 12. 2026 šly nastavit; zadání verze 2 zástavní hodnotu nepočítá
+            // (úvěr = nejvýš 70 % tržní hodnoty, viz MAX_LTV), proto nastavení zmizelo.
 
             form.innerHTML = html;
 
@@ -3611,14 +3815,6 @@
             const content = header.nextElementSibling;
             header.classList.toggle('collapsed');
             content.classList.toggle('hidden');
-        }
-
-        function updateSafetyCoefficient() {
-            const el = document.getElementById('safety_coef');
-            if (el) {
-                safetyCoefficients[propertyType] = parseFloat(el.value);
-                saveState();
-            }
         }
 
         function stepNumber(fieldId, direction) {
@@ -3744,21 +3940,18 @@
             const config = propertyConfigs[propertyType];
             let prompt = '';
 
-            prompt = `# MASTER PROMPT: AI VALUACE NEMOVITOSTI PRO BANKOVNÍ ZAJIŠTĚNÍ\n\n`;
+            // Zadání verze 2 (1. 12. 2026): cílem je co nejpřesnější tržní hodnota a zvlášť rizika. Opatrnost věřitele
+            // do hodnoty nepatří — o LTV (nejvýš 70 % z tržní hodnoty) rozhoduje věřitel sám. Verze 1 hodnotu srážela
+            // několikrát za sebou (opatrnostní srážky, koeficient, doporučené LTV).
+            prompt = `# ZADÁNÍ: OCENĚNÍ NEMOVITOSTI — TRŽNÍ HODNOTA A RIZIKA\n\n`;
             // Datum ocenění — bez něj některé modely počítají s trhem z doby svého tréninku
             prompt += `**Datum ocenění:** ${new Date().toLocaleDateString('cs-CZ')} — tržní data, ceny a výnosy vztahuj k tomuto datu.\n\n`;
-            prompt += `## ROLE A KONTEXT\n`;
-            prompt += `Jsi seniorní bankovní supervizor pro oceňování nemovitostí (Collateral Risk Manager) v České republice. Máš hlubokou znalost:\n`;
-            prompt += `- Zákona č. 151/1997 Sb. o oceňování majetku\n`;
-            prompt += `- Zákona č. 190/2004 Sb. o dluhopisech (§ 29 - zástavní hodnota)\n`;
-            prompt += `- Mezinárodních standardů IVS/EVS\n\n`;
-            prompt += `Tvá povaha je **skeptická, konzervativní a zaměřená na identifikaci rizik**. Při oceňování postupuješ podle principu opatrnosti.\n\n`;
-
-            prompt += `## CÍL OCENĚNÍ\n`;
-            prompt += `Analyzovat nemovitost a stanovit:\n`;
-            prompt += `1. **Tržní hodnotu** (Market Value) - nejpravděpodobnější cena při prodeji\n`;
-            prompt += `2. **Zástavní hodnotu** (Collateral Value) - konzervativní hodnota pro účely bankovního zajištění (LTV)\n`;
-            prompt += `3. **Identifikaci rizik** (Red Flags) - právní vady, technické problémy, tržní rizika\n\n`;
+            prompt += `## ROLE A CÍL\n`;
+            prompt += `Jsi zkušený nezávislý odhadce nemovitostí v České republice. Znáš zákon č. 151/1997 Sb. o oceňování majetku a mezinárodní standardy IVS/EVS. Oceňuješ pro věřitele, který nemovitost přijímá jako zajištění úvěru.\n\n`;
+            prompt += `Tvůj úkol má dvě části:\n`;
+            prompt += `1. **Tržní hodnota** — co nejpřesnější odhad ceny, za kterou by se nemovitost ve svém současném doloženém stavu skutečně prodala při běžném prodeji v obvyklé době nabídky. Hledej nejpravděpodobnější cenu: ani opatrnou, ani optimistickou.\n`;
+            prompt += `2. **Rizika** (red flags) — právní, technická a tržní rizika, o kterých má věřitel vědět. Uveď je zvlášť a konkrétně.\n\n`;
+            prompt += `**Do tržní hodnoty nepřidávej žádné opatrnostní ani bezpečnostní srážky.** Do hodnoty patří jen to, co by zohlednil běžný kupující (stav, poloha, vady, omezení). O výši úvěru a LTV rozhoduje věřitel sám — zástavní hodnotu, bezpečnostní koeficient ani LTV nepočítej a nedoporučuj.\n\n`;
 
             prompt += `## TYP NEMOVITOSTI\n`;
             prompt += `**${config.name}**\n\n`;
@@ -3771,7 +3964,7 @@
                     const label = (propertyLabels[i] || '').trim();
                     prompt += `${i + 1}. ${label || 'označení a adresu zjisti z podkladů'}\n`;
                 }
-                prompt += `\n**Každou nemovitost oceň samostatně** — vlastní údaje z podkladů, vlastní srovnatelné nemovitosti, vlastní výpočet tržní i zástavní hodnoty a vlastní red flags. Celková tržní i zástavní hodnota = součet za všechny nemovitosti. Pokud v podkladech najdeš jiný počet nemovitostí, napiš to hned na začátku odpovědi.\n\n`;
+                prompt += `\n**Každou nemovitost oceň samostatně** — vlastní údaje z podkladů, vlastní srovnatelné nemovitosti, vlastní výpočet tržní hodnoty a vlastní rizika. Celková tržní hodnota = součet za všechny nemovitosti. Pokud v podkladech najdeš jiný počet nemovitostí, napiš to hned na začátku odpovědi.\n\n`;
             }
 
             // Add loan purpose section
@@ -3832,42 +4025,66 @@
 
             prompt += `## POSTUP PRÁCE\n`;
             prompt += `1. **Údaje z podkladů** — než začneš oceňovat, projdi všechny přílohy a vypiš do tabulky údaje o nemovitosti: adresa, katastrální území, číslo LV, parcely / číslo jednotky, výměry a plochy (užitná, zastavěná, pozemek, balkon / terasa, sklep), podlaží, dispozice, stav, rok výstavby a rekonstrukce, energetická třída, nájemní vztahy, zástavní práva, věcná břemena, exekuce a další omezení. U každého údaje uveď zdroj (dokument, případně stranu). Rozpory mezi podklady výslovně označ.\n`;
-            prompt += `2. **Nezávislé ocenění** — pokud podklady obsahují hodnotu nebo cenu (znalecký posudek, odhad, kupní smlouva, cenová mapa), použij je jen pro fakta o nemovitosti. Hodnotu z nich NEPŘEBÍREJ: nejdřív urči vlastní tržní hodnotu z tržních dat, teprve potom ji s hodnotou z podkladů porovnej a rozdíl vysvětli. Posudky a odhady objednané vlastníkem nebo dlužníkem mohou být nadsazené.\n`;
+            prompt += `2. **Nezávislé ocenění** — pokud podklady obsahují hodnotu nebo cenu (znalecký posudek, odhad, kupní smlouva, cenová mapa), použij je nejdřív jen pro fakta o nemovitosti. Hodnotu z nich NEPŘEBÍREJ: nejdřív urči vlastní tržní hodnotu z tržních dat, teprve potom ji s hodnotou z podkladů porovnej a rozdíl věcně vysvětli (viz Kontroly).\n`;
             prompt += `3. **Aktuální tržní data** — použij vyhledávání na internetu, nespoléhej jen na znalosti z tréninku. Pokud nemáš přístup k internetu, napiš to hned na začátku odpovědi a ocenění označ jako orientační.\n`;
             prompt += `4. **Neptej se, pokračuj** — neodpovídej doplňujícími otázkami. Chybějící údaj nahraď zdůvodněným předpokladem, uveď ho a pokračuj; co chybí, vypiš v sekci Chybějící dokumenty.\n`;
-            prompt += `5. **Více nemovitostí** — pokud podklady obsahují víc nemovitostí (jednotky, budovy, pozemky), oceň každou zvlášť a uveď i součet. Ve strojovém shrnutí na konci uveď součet.\n\n`;
+            prompt += `5. **Více nemovitostí** — pokud podklady obsahují víc nemovitostí (jednotky, budovy, pozemky), oceň každou zvlášť a uveď i součet. Ve strojovém shrnutí na konci uveď součet.\n`;
+            prompt += `6. **Další zprávy v této konverzaci** — pokud po prvním ocenění dostaneš námitku nebo nový podklad, uveď: původní vstup → nový vstup → důvod a nový důkaz → dopad na hodnotu. Rozliš nová fakta od změny úsudku. Bez nových podkladů hodnotu neměň jen proto, že s ní někdo nesouhlasí, ani kvůli přiblížení k posudku — nabídni to jako alternativní scénář.\n\n`;
 
-            // Srovnatelné: REAS (realizované prodeje), jen 6 měsíců, ověřitelné odkazy (Martin 21. 10. 2026)
+            // Zařazení a stav: právní evidence není totéž co skutečný charakter; současný stav se oceňuje,
+            // povolený cílový stav a záměr vlastníka jsou něco jiného
+            prompt += `## ZAŘAZENÍ A STAV NEMOVITOSTI\n`;
+            prompt += `- **Skutečný charakter**: rozliš, jak je nemovitost vedená v katastru, a čím skutečně je. Dům evidovaný jako rodinný může být městský dům, vícegenerační dům nebo rozpracovaný projekt. Srovnání vybírej podle skutečného charakteru, polohy, velikosti a stavu.\n`;
+            prompt += `- **Tři různé věci**: současný stav (ten oceňuješ), povolený cílový stav (podle stavebního povolení nebo kolaudace) a pouhý záměr vlastníka. Plánované jednotky, půdní vestavbu nebo přístavbu neoceňuj jako hotové a povolené.\n`;
+            prompt += `- **Rozestavěná nebo rekonstruovaná stavba**: oceň ji v současném stavu. Hodnotu po dokončení uveď zvlášť jako scénář, do tržní hodnoty ji nezapočítávej.\n`;
+            prompt += `- Uveď datum listu vlastnictví a datum prohlídky nebo fotografií; starší údaje nevydávej za současné.\n\n`;
+
+            prompt += `## PLOCHY\n`;
+            prompt += `- Rozlišuj podlahovou a užitnou plochu, obytné místnosti, sklep, technické zázemí, garáž, půdu, balkon a terasu, zastavěnou plochu a pozemek. U každé plochy uveď zdroj a způsob zjištění: změřeno / převzato z podkladu / odhad.\n`;
+            prompt += `- **Cenu za m² porovnávej jen při stejné definici plochy** u oceňované nemovitosti i u srovnání. Když plochy srovnání nejde sjednotit, neskrývej to přesným přepočtem: dej srovnání nižší váhu, použij ho jako kontrolu celkové ceny nebo pracuj s rozpětím a sniž jistotu.\n`;
+            prompt += `- Sklep, balkon, terasu ani jiné vedlejší prostory nepřepočítávej automatickým koeficientem. Pokud použiješ váženou (započitatelnou) plochu, výslovně ji tak označ a koeficienty zdůvodni podle toho, jak plochy uvádějí srovnání.\n`;
+            prompt += `- Odhaduješ-li plochu ze zastavěné plochy a počtu podlaží, uveď výpočet a rozpětí. Nejistotu promítni do rozpětí hodnoty a do jistoty ocenění, ne do srážky.\n\n`;
+
+            // Srovnatelné: podobnost před počtem, doložené prodeje, stáří přednostně 6 měsíců, při nedostatku až 12,
+            // výjimečně 24 (Martin 1. 12. 2026). Do té doby striktně 6 měsíců a plošné srážky -10 % u inzerátů
+            // a -5 % u všech dat (21. 10. 2026) — ty snižovaly samotnou tržní hodnotu.
             prompt += `## PRAVIDLA PRO SROVNATELNÉ NEMOVITOSTI (platí pro každou porovnávací metodu)\n`;
-            prompt += `- **Zdroje**: přednostně realizované prodeje z REAS (reas.cz/prodane — skutečná prodejní cena a datum prodeje; byty, domy, chaty a chalupy). Přehled prodejů v obci bývá bez přihlášení skrytý, jednotlivé prodeje (stránky reas.cz/prodane/…/inzerat-…) jsou ale veřejné — hledej je vyhledáváním, např. „reas.cz prodaný dům <obec>“. Inzeráty (sreality.cz, bezrealitky.cz) ber jako doplněk.\n`;
-            prompt += `- **Stáří dat**: jen data z posledních 6 měsíců k datu ocenění — u prodeje rozhoduje datum prodeje, u inzerátu musí jít o aktuální nabídku nebo inzerát vložený v posledních 6 měsících. Starší data nepoužívej. Když jich nenajdeš dost, rozšiř okruh na sousední obce s podobnou polohou a charakterem (ne do minulosti), uveď to a sniž jistotu ocenění.\n`;
-            prompt += `- **Srážky**: u inzerátů platí srážky z metodiky níže (-10 % převod na realizační cenu a -5 % koeficient opatrnosti); u realizovaných prodejů (REAS i jiné doložené prodeje) jen -5 % koeficient opatrnosti.\n`;
-            prompt += `- **Lokalita**: co nejblíže oceňované nemovitosti — stejná obec / městská část a podobná mikrolokalita.\n`;
-            prompt += `- **Povinná tabulka**: u každé srovnatelné nemovitosti uveď lokalitu, typ údaje (inzerát / realizovaný prodej), datum, plochu, cenu, cenu za m², provedené úpravy (%) a odkaz.\n`;
+            prompt += `- **Podobnost má přednost před počtem**: cílem je 5–10 dobře srovnatelných nemovitostí, ale tři kvalitní jsou lepší než deset nevhodných. Nedoplňuj slabá srovnání jen kvůli počtu.\n`;
+            prompt += `- **Zdroje podle síly**: 1) doložené realizované prodeje — REAS (reas.cz/prodane: skutečná prodejní cena a datum prodeje; byty, domy, chaty a chalupy), ceny z katastru, kupní smlouvy; 2) údaje portálů o prodejích; 3) aktuální nabídky (sreality.cz, bezrealitky.cz). U každého srovnání napiš, zda je cena doložená, nebo jen uvedená portálem. Přehled prodejů v obci bývá na REAS bez přihlášení skrytý, jednotlivé prodeje (stránky reas.cz/prodane/…/inzerat-…) jsou ale veřejné — hledej je vyhledáváním, např. „reas.cz prodaný dům <obec>“.\n`;
+            prompt += `- **Stáří dat**: přednostně do 6 měsíců k datu ocenění (u prodeje rozhoduje datum prodeje). Když je podobných málo, použij i data stará 6–12 měsíců, výjimečně 12–24 měsíců, pokud je srovnání výrazně podobnější. U každého srovnání uveď stáří; u dat starších 6 měsíců uveď a zdůvodni časovou korekci podle vývoje cen v dané lokalitě a segmentu (ne podle inflace ani podle celostátního průměru bez vazby na místo).\n`;
+            prompt += `- **Nabídka není prodej**: realizované prodeje neupravuj žádnou plošnou srážkou. U nabídek urči rozdíl mezi nabídkovou a pravděpodobnou prodejní cenou podle konkrétní nabídky (doba nabídky, zlevňování, poptávka v místě) a zdůvodni ho; obvykle jde o jednotky procent, někdy kolem 10 %. Bez podkladu ho označ jako úsudek a ukaž, jak by se výsledek změnil.\n`;
+            prompt += `- **Lokalita**: co nejblíže oceňované nemovitosti — stejná obec / městská část a podobná mikrolokalita. Srovnání ze stejné ulice nebo domu nevyřazuj jen kvůli neúplným plochám: použij ho s uvedeným omezením a váhou.\n`;
+            prompt += `- **Povinná tabulka**: u každé srovnatelné nemovitosti uveď lokalitu, typ údaje (doložený prodej / údaj portálu / nabídka), datum a stáří, plochu a její definici, stav, cenu, cenu za m², korekce (% a důvod), váhu a odkaz. Vyřazení důležitého srovnání zdůvodni.\n`;
             prompt += `- **Odkazy k ověření**: u každé srovnatelné nemovitosti přímý odkaz na konkrétní prodej nebo inzerát (ne na úvodní stránku portálu ani na výsledky hledání) jako klikací odkaz v Markdownu, např. [REAS](https://www.reas.cz/prodane/…). Každý odkaz otevři a ověř, že stránka existuje a sedí cena, plocha a datum; nemovitost s neověřeným odkazem neuváděj. Pod tabulku dej číslovaný seznam celých odkazů.\n`;
-            prompt += `- **Nic nevymýšlej**: uváděj jen nemovitosti, které jsi skutečně našel. Realizovaný prodej označ jen tehdy, když ho doložíš zdrojem. Pokud nenajdeš dost srovnatelných, napiš, kolik jsi jich našel, a sniž jistotu ocenění.\n`;
-            prompt += `- **Statistika**: průměr, medián, směrodatná odchylka; odlehlé hodnoty vyřaď a uveď proč.\n\n`;
+            prompt += `- **Nic nevymýšlej**: uváděj jen nemovitosti, které jsi skutečně našel. Realizovaný prodej označ jen tehdy, když ho doložíš zdrojem. Nedostupný nebo neověřený údaj nenahrazuj domyšleným. Pokud nenajdeš dost srovnatelných, napiš, kolik jsi jich našel, a sniž jistotu ocenění.\n`;
+            prompt += `- **Statistika**: průměr, medián, směrodatná odchylka; odlehlé hodnoty vyřaď a uveď proč. Výsledek neurčuj mechanickým průměrem — srovnání važ podle podobnosti.\n\n`;
+
+            prompt += `## KOREKCE\n`;
+            prompt += `- U každé významné korekce uveď důvod, směr, velikost a oporu: doložená data nebo tržní pozorování, anebo odborný úsudek. Úsudek je v pořádku, ale nevydávej ho za změřený fakt; u významných úsudkových korekcí uveď rozpětí a ukaž citlivost výsledku (např. změna korekce o ±5 až ±10 procentních bodů).\n`;
+            prompt += `- **Nic neodečítej dvakrát**: zkontroluj překryv technického stavu, vybavení, nedokončenosti, rozpočtu oprav, likvidity a položky „ostatní“. Vyhni se souhrnným srážkám bez vysvětlení.\n`;
+            prompt += `- **Stav hodnoť jako celek**: opravená střecha, fasáda a okna mohou vyvažovat nedokončené interiéry. Nestačí seznam toho, co chybí.\n`;
+            prompt += `- **Rekonstrukce**: náklad na opravu není totéž co rozdíl v tržní hodnotě. Tvoří-li podstatnou část korekce rekonstrukce, porovnej ji s realistickým rozpočtem dokončení, časem a rizikem. Chybí-li rozpočet, řekni to a pracuj se scénáři; položkové náklady nevymýšlej.\n\n`;
+
+            // Dřívější prodej téže nemovitosti: povinná kontrola bez ohledu na stáří. Podnět: dům koupený 2020
+            // za 4,3 mil. Kč vyšel napoprvé jen o pár procent nad tehdejší cenou (Martin 1. 12. 2026).
+            prompt += `## DŘÍVĚJŠÍ PRODEJ TÉTO NEMOVITOSTI (zvláštní kontrola)\n`;
+            prompt += `Pokud podklady nebo zadání uvádějí dřívější prodej této nemovitosti (kupní smlouva, nabývací titul na LV, cenový údaj z katastru, posudek), zpracuj ho bez ohledu na stáří:\n`;
+            prompt += `- datum, cena, rozsah převodu (celek / podíl), vztah stran a stav nemovitosti tehdy a dnes;\n`;
+            prompt += `- převeď tehdejší cenu na dnešek podle doloženého vývoje cen v dané lokalitě a segmentu (uveď zdroj a použitou změnu) a porovnej ji se svým odhadem;\n`;
+            prompt += `- rozdíl věcně vysvětli. Vyjde-li tvůj odhad pod tehdejší cenou převedenou na dnešek, uveď konkrétní důvody (zhoršení stavu, tehdejší cena nad trhem, jiný rozsah převodu, propojené osoby). Pokud je nenajdeš, svůj odhad přehodnoť.\n`;
+            prompt += `Dřívější prodej není základ ocenění, je to kontrola.\n\n`;
 
             // Výpis prodejů z REAS z přihlášeného účtu (krok 3) — bez přihlášení AI většinu prodejů nevidí
             if (selectedInputs.includes('reas_prodeje')) {
                 prompt += `## VÝPIS PRODEJŮ Z REAS\n`;
-                prompt += `Přikládám výpis realizovaných prodejů z REAS z přihlášeného účtu — obsahuje i prodeje, které bez přihlášení neuvidíš. Použij ho jako hlavní zdroj srovnatelných prodejů: jen prodeje z posledních 6 měsíců, které se oceňované nemovitosti podobají. U každého uveď odkaz na detail prodeje, pokud ho výpis obsahuje; jinak adresu a datum prodeje.\n\n`;
+                prompt += `Přikládám výpis realizovaných prodejů z REAS z přihlášeného účtu — obsahuje i prodeje, které bez přihlášení neuvidíš. Použij ho jako hlavní zdroj srovnatelných prodejů: vyber ty, které se oceňované nemovitosti podobají, přednostně z posledních 6 měsíců (starší podle pravidel pro stáří dat výše). U každého uveď odkaz na detail prodeje, pokud ho výpis obsahuje; jinak adresu a datum prodeje.\n\n`;
             }
 
-            // Cenová mapa CUZK — instrukce při zaškrtnutém podkladu
+            // Cenová mapa ČÚZK — doložená prodejní cena z katastru. Do verze 1 ji zadání bralo hlavně jako
+            // „kupující mohl přeplatit“; teď je to doložený prodej jako každý jiný, s ověřením okolností.
             if (selectedInputs.includes('cenova_mapa')) {
-                prompt += `## REFERENČNÍ DATA Z KATASTRU NEMOVITOSTÍ (CENOVÁ MAPA)\n\n`;
-                prompt += `K dispozici jsou data z cenové mapy CUZK — realizovaný převod této nemovitosti (nebo srovnatelné nemovitosti v lokalitě) evidovaný v katastru nemovitostí.\n\n`;
-                prompt += `### ⚠ KRITICKÉ INSTRUKCE K DATŮM Z CENOVÉ MAPY\n`;
-                prompt += `Tato cena z katastru TI SLOUŽÍ POUZE JAKO ORIENTAČNÍ REFERENCE — NIKOLI jako základ ocenění ani jako potvrzení tržní hodnoty. Důvody:\n\n`;
-                prompt += `1. **Kupující mohl nemovitost koupit za NADHODNOCENOU cenu** — přeplacení z emocí, neznalosti trhu, časového tlaku nebo spekulace. Realizační cena z KN nám neříká nic o tom, zda šlo o férovou tržní transakci.\n`;
-                prompt += `2. **Časový posun** — od data převodu se trh mohl výrazně změnit (nahoru i dolů). Data starší než 12 měsíců jsou zvláště nespolehlivá.\n`;
-                prompt += `3. **Nestandardní podmínky transakce** — cena mohla být ovlivněna propojenými osobami, tísní prodávajícího, nepeněžním plněním nebo jinými nestandardními okolnostmi.\n`;
-                prompt += `4. **My financujeme tuto nemovitost jako zajištění úvěru** — naším úkolem je chránit věřitele, ne potvrzovat kupní cenu dlužníka.\n\n`;
-                prompt += `**POSTUP**: Proveď vlastní nezávislé ocenění dle příslušné metodiky pro tento typ nemovitosti. Teprve po stanovení vlastní tržní hodnoty srovnej s cenou z cenové mapy a komentuj odchylku:\n`;
-                prompt += `- Cena z KN **do 10 % nad** tvým odhadem tržní hodnoty: standardní rozptyl, bez zvláštního komentáře.\n`;
-                prompt += `- Cena z KN **10–20 % nad** tvým odhadem: upozorni na možné přeplacení, vyžaduj detailní zdůvodnění.\n`;
-                prompt += `- Cena z KN **více než 20 % nad** tvým odhadem: **RED FLAG** — explicitně upozorni věřitele, že kupující pravděpodobně přeplatil a zástavní hodnota bude výrazně nižší než cena z KN.\n\n`;
+                prompt += `## CENOVÝ ÚDAJ Z KATASTRU (CENOVÁ MAPA)\n`;
+                prompt += `Přikládám údaj z cenové mapy ČÚZK — realizovaný převod této nemovitosti nebo srovnatelné nemovitosti v lokalitě, evidovaný v katastru. Je to doložená prodejní cena: použij ji jako srovnání, a jde-li o tuto nemovitost, jako dřívější prodej podle pravidel výše. Ověř okolnosti, které cenu mohly vychýlit (propojené osoby, tíseň prodávajícího, převod podílu, nepeněžní plnění), a u staršího převodu udělej časovou korekci. Vlastní ocenění udělej nezávisle a rozdíl proti této ceně vysvětli.\n\n`;
             }
 
             // Specifické instrukce podle typu
@@ -3875,8 +4092,8 @@
                 prompt += `## METODIKA OCENĚNÍ POZEMKU\n\n`;
                 prompt += `### 1. POROVNÁVACÍ METODA\n`;
                 prompt += `**DŮLEŽITÉ**: Vyhledej aktuální tržní data z veřejně dostupných zdrojů (sreality.cz, bezrealitky.cz, cenové mapy) podle pravidel pro srovnatelné nemovitosti výše. Nepoužívej pouze svá tréninková data.\n\n`;
-                prompt += `- Najdi minimálně 5–10 srovnatelných pozemků v lokalitě (ideálně až 20).\n`;
-                prompt += `- **Haircut na inzerované ceny**: Srážka č. 1 (-10%) = převod na realizační cenu. Srážka č. 2 (-5%) = koeficient opatrnosti. Celkový haircut = cca 15%.\n`;
+                prompt += `- Srovnatelné pozemky v lokalitě vyber podle pravidel výše — rozhoduje podobnost, ne počet.\n`;
+                prompt += `- Nabídkové ceny uprav podle pravidel pro srovnatelné nemovitosti výše — žádná plošná srážka; doložené prodeje neupravuj\n`;
                 prompt += `- Aplikuj korekční koeficienty na:\n`;
                 prompt += `  * Velikost pozemku\n`;
                 prompt += `  * Dostupnost inženýrských sítí\n`;
@@ -3943,7 +4160,7 @@
                 prompt += `2. **Přístupová cesta**:\n`;
                 prompt += `   - Je zajištěn přístup z veřejné komunikace?\n`;
                 prompt += `   - Pokud přes soukromý pozemek → musí být věcné břemeno chůze a jízdy!\n`;
-                prompt += `   - "Ústní dohoda" NENÍ dostatečná pro banku\n`;
+                prompt += `   - "Ústní dohoda" věřiteli nestačí\n`;
                 prompt += `3. **Územní podmínky**:\n`;
                 prompt += `   - Je výstavba podmíněna "územní studií" nebo "dohodou o parcelaci"?\n`;
                 prompt += `   - Takové podmínky = časové riziko (může trvat roky)\n`;
@@ -3956,52 +4173,49 @@
             if (propertyType === 'apartment' || propertyType === 'house') {
                 if (formData.typ_vlastnictvi && formData.typ_vlastnictvi.includes('Družstevní')) {
                     prompt += `## ⚠️ DRUŽSTEVNÍ VLASTNICTVÍ\n`;
-                    prompt += `**KRITICKÉ**: Nemovitost je v družstevním vlastnictví. Toto má zásadní dopad na zástavní hodnotu:\n`;
-                    prompt += `- Družstevní byty mají omezenou obchodovatelnost\n`;
-                    prompt += `- Mnoho bank nepřijímá družstevní byty jako zástavu nebo požaduje vyšší LTV korekci\n`;
-                    prompt += `- Při porovnávací metodě srovnávej POUZE s jinými družstevními byty\n`;
-                    prompt += `- Aplikuj dodatečnou srážku 10-15% oproti osobnímu vlastnictví\n\n`;
+                    prompt += `Nemovitost je v družstevním vlastnictví:\n`;
+                    prompt += `- Při porovnávací metodě srovnávej POUZE s jinými družstevními byty — cenový rozdíl proti osobnímu vlastnictví tak vyplyne ze srovnání; žádnou další srážku nepřidávej\n`;
+                    prompt += `- Do rizik uveď, že družstevní byt nelze zastavit jako nemovitost (jde o podíl v družstvu) a že má omezenou obchodovatelnost\n\n`;
                 } else if (propertyType === 'apartment' && !formData.typ_vlastnictvi) {
                     prompt += `## TYP VLASTNICTVÍ\n`;
-                    prompt += `Typ vlastnictví (osobní / družstevní) zjisti z podkladů. Pokud jde o družstevní byt: srovnávej POUZE s jinými družstevními byty a aplikuj dodatečnou srážku 10-15% oproti osobnímu vlastnictví (omezená obchodovatelnost, mnoho bank družstevní byty jako zástavu nepřijímá).\n\n`;
+                    prompt += `Typ vlastnictví (osobní / družstevní) zjisti z podkladů. Pokud jde o družstevní byt: srovnávej POUZE s jinými družstevními byty (žádnou další srážku nepřidávej) a do rizik uveď, že družstevní byt nelze zastavit jako nemovitost a má omezenou obchodovatelnost.\n\n`;
                 }
                 prompt += `## METODIKA OCENĚNÍ\n\n`;
                 prompt += `### 1. POROVNÁVACÍ METODA (Primární)\n`;
                 prompt += `**DŮLEŽITÉ**: Vyhledej aktuální tržní data z veřejně dostupných zdrojů (realizované prodeje: reas.cz; inzeráty: sreality.cz, bezrealitky.cz; cenové mapy) podle pravidel pro srovnatelné nemovitosti výše. Nepoužívej pouze svá tréninková data — aktivně hledej aktuální nabídky a realizované prodeje v dané lokalitě.\n\n`;
-                prompt += `- Najdi minimálně 5–10 srovnatelných nemovitostí v lokalitě (ideálně až 20)\n`;
-                prompt += `- Nejdůležitější jsou realizované prodeje (REAS). Pro větší vzorek zahrň i inzerované ceny.\n`;
-                prompt += `- **Haircut na inzerované ceny**: Srážka č. 1 (-10%) = převod z inzerované na odhadovanou realizační cenu. Srážka č. 2 (-5%) = koeficient opatrnosti pro zástavní financování. Celkový haircut = cca 15%.\n`;
-                prompt += `- Korekce na: stav nemovitosti, poloha v rámci lokality, podlaží (u bytů), parkování, orientace a výhled\n`;
-                prompt += `- Statistická analýza: průměr, medián, směrodatná odchylka. Vážený průměr s důrazem na realizované prodeje.\n`;
-                prompt += `- Výsledek: Výsledná cena za m² × Užitná plocha\n\n`;
+                prompt += `- Srovnání vyber podle pravidel výše — rozhoduje podobnost (skutečný charakter, poloha, velikost, stav), ne počet\n`;
+                prompt += `- Nejdůležitější jsou doložené realizované prodeje (REAS, ceny z katastru). Nabídky použij jako doplněk.\n`;
+                prompt += `- Nabídkové ceny uprav podle pravidel pro srovnatelné nemovitosti výše — žádná plošná srážka; doložené prodeje neupravuj\n`;
+                prompt += `- Korekce na: stav nemovitosti, poloha v rámci lokality, podlaží (u bytů), parkování, orientace a výhled — podle pravidel pro korekce\n`;
+                prompt += `- Statistická analýza: průměr, medián, směrodatná odchylka. Srovnání važ podle podobnosti, s důrazem na realizované prodeje.\n`;
+                prompt += `- Výsledek: výsledná cena za m² × plocha ve stejné definici, v jaké ji uvádějí srovnání (viz Plochy)\n\n`;
 
-                prompt += `### 2. VALIDACE PLOCH\n`;
-                prompt += `**DŮLEŽITÉ**: Rozliš mezi různými typy ploch:\n`;
-                prompt += `- **Užitná plocha**: Plocha, kterou lze reálně užívat (bez zdí)\n`;
+                prompt += `### 2. PLOCHY TÉTO NEMOVITOSTI\n`;
+                prompt += `Postupuj podle pravidel pro plochy výše.\n`;
                 if (formData.balkon_terasa) {
-                    prompt += `- **Balkony/Terasy**: ${formData.balkon_terasa} m² - započítej pouze 50% nebo vůbec!\n`;
+                    prompt += `- Balkon / terasa podle zadání: ${formData.balkon_terasa} m²\n`;
                 }
                 if (formData.sklep) {
-                    prompt += `- **Sklepy**: ${formData.sklep} m² - započítej pouze 20-30%\n`;
+                    prompt += `- Sklep podle zadání: ${formData.sklep} m²\n`;
                 }
-                prompt += `\nBanky **neakceptují** plnou výměru balkónů a sklepů.\n\n`;
+                prompt += `Vedlejší plochy (balkon, terasa, sklep) započítej tak, jak je uvádějí srovnání; jinak je uveď zvlášť a do plochy pro cenu za m² je nezahrnuj.\n\n`;
 
                 // RD-specific: AI odhad užitné plochy z LV zastavěné (typický LV case)
                 if (propertyType === 'house') {
-                    prompt += `### ODHAD UŽITNÉ PLOCHY Z ZASTAVĚNÉ (typický LV case — pouze RD)\n`;
+                    prompt += `### ODHAD UŽITNÉ PLOCHY ZE ZASTAVĚNÉ PLOCHY (když LV uvádí jen zastavěnou plochu)\n`;
                     prompt += `**KONTEXT**: V LV (List vlastnictví / katastrální výpis) je obvykle uvedena pouze **zastavěná plocha** (footprint budovy, jedno podlaží včetně zdí), ne podlahová/užitná plocha.\n`;
                     if (formData.podlazi) {
-                        prompt += `User uvedl počet podlaží: **${formData.podlazi}**\n\n`;
+                        prompt += `Počet podlaží podle zadání: **${formData.podlazi}**\n\n`;
                     } else {
-                        prompt += `User neuvedl počet podlaží — zjisti ho z podkladů (posudek, půdorys, fotografie, popis); pokud máš pouze zastavěnou plochu, dopočítej nebo odhadni ho.\n\n`;
+                        prompt += `Počet podlaží není zadán — zjisti ho z podkladů (posudek, půdorys, fotografie, popis); pokud máš pouze zastavěnou plochu, dopočítej nebo odhadni ho.\n\n`;
                     }
-                    prompt += `**ÚKOL**: Pokud je užitná plocha uvedená ve formuláři nebo v podkladech (např. ve znaleckém posudku), použij ji přímo. Pokud máš pouze zastavěnou plochu z LV a počet podlaží, **odhadni podlahovou plochu a z ní užitnou plochu podle veřejné metodiky odhadu** (IVS/EVS, ČSN, česká bankovní praxe). Zohledni:\n`;
+                    prompt += `**ÚKOL**: Pokud je užitná plocha uvedená ve formuláři nebo v podkladech (např. ve znaleckém posudku), použij ji přímo. Pokud máš pouze zastavěnou plochu z LV a počet podlaží, **odhadni podlahovou plochu a z ní užitnou plochu podle veřejné metodiky odhadu** (IVS/EVS, ČSN, česká oceňovací praxe). Zohledni:\n`;
                     prompt += `- Koeficient zdí podle stáří a typu konstrukce (cihla, panel, dřevostavba)\n`;
                     prompt += `- Schodiště u 2+ NP (typicky -6 až -10 m² na patro)\n`;
                     prompt += `- Obyvatelnost podkroví — započítej jen pokud má dostatečnou světlou výšku, izolaci a okna\n`;
                     prompt += `- Obyvatelnost suterénu — technické místnosti se nezapočítávají\n\n`;
-                    prompt += `**Uveď výpočet krok po kroku a metodiku, kterou jsi použil.**\n`;
-                    prompt += `PROTOŽE jde o odhad (ne přesné měření z půdorysu), aplikuj dodatečnou opatrnostní srážku **5 %** na finální tržní hodnotu.\n\n`;
+                    prompt += `**Uveď výpočet krok po kroku, metodiku, kterou jsi použil, a rozpětí odhadu.**\n`;
+                    prompt += `Protože jde o odhad (ne přesné měření z půdorysu), promítni nejistotu do rozpětí hodnoty a do jistoty ocenění. Žádnou srážku z tržní hodnoty kvůli tomu nedělej.\n\n`;
                 }
 
                 // Výnosová metoda i bez kroku 4 — nájemné může být jen v přiložené nájemní smlouvě
@@ -4015,7 +4229,7 @@
                         prompt += `- Smluvní nájemné zjisti z přiložené nájemní smlouvy\n`;
                     }
                     prompt += `- **OVĚŘ** tržní nájemné v lokalitě!\n`;
-                    prompt += `- Použij **nižší** z obou hodnot (princip opatrnosti)\n`;
+                    prompt += `- Vycházej z tržního nájemného; smluvní nájemné použij, pokud je doložené a udržitelné. Rozdíl mezi smluvním a tržním uveď.\n`;
                     prompt += `- Roční nájemné = Měsíční × 12\n\n`;
                     prompt += `**Krok 2 - Provozní náklady (OpEx)**:\n`;
                     prompt += `- Neměřitelné služby, pojištění, daň z nemovitosti, správa\n`;
@@ -4030,8 +4244,8 @@
                 prompt += `## RED FLAGS - KONTROLA\n`;
                 prompt += `1. **Technický stav**:\n`;
                 if (formData.stav && formData.stav.includes('rekonstrukc')) {
-                    prompt += `   - Stav označen jako "${formData.stav}"\n`;
-                    prompt += `   - **SNIŽ hodnotu** o odhadované náklady na rekonstrukci!\n`;
+                    prompt += `   - Stav označen jako "${formData.stav}" — zohledni ho v hodnotě jednou (výběrem srovnání ve stejném stavu, nebo korekcí)\n`;
+                    prompt += `   - Odhad nákladů na rekonstrukci uveď zvlášť jako informaci; od hodnoty ho podruhé neodečítej\n`;
                 }
                 prompt += `   - Zbývající technická životnost (pokud starší 50 let)\n`;
                 prompt += `2. **Právní vady**:\n`;
@@ -4074,8 +4288,8 @@
                 prompt += `- Hodnota = NOI / Yield\n\n`;
                 prompt += `### 2. POROVNÁVACÍ METODA (Sekundární)\n`;
                 prompt += `**DŮLEŽITÉ**: Vyhledej aktuální tržní data z veřejně dostupných zdrojů. Nepoužívej pouze svá tréninková data.\n\n`;
-                prompt += `- Najdi minimálně 5–10 srovnatelných komerčních objektů (ideálně až 20) — typ, lokalita, obsazenost, stáří\n`;
-                prompt += `- **Haircut na inzerované ceny**: Srážka č. 1 (-10%) = převod z inzerované na odhadovanou realizační cenu. Srážka č. 2 (-5%) = koeficient opatrnosti pro zástavní financování. Celkový haircut = cca 15%.\n`;
+                prompt += `- Srovnatelné komerční objekty vyber podle pravidel výše — typ, lokalita, obsazenost, stáří; rozhoduje podobnost, ne počet\n`;
+                prompt += `- Nabídkové ceny uprav podle pravidel pro srovnatelné nemovitosti výše — žádná plošná srážka; doložené prodeje neupravuj\n`;
                 prompt += `- Cena za m² pronajímatelné plochy\n`;
                 prompt += `- Pro komerční objekty je srovnávací metoda méně podstatná než výnosová, nicméně ji stanov pro validaci\n\n`;
 
@@ -4100,8 +4314,8 @@
                 prompt += `**DŮLEŽITÉ**: Polyfunkční dům vyžaduje kombinovaný přístup – odděleně ocenit bytovou a komerční část.\n`;
                 prompt += `Vyhledej aktuální tržní data z veřejně dostupných zdrojů (realizované prodeje: reas.cz; inzeráty: sreality.cz, bezrealitky.cz; cenové mapy). Nepoužívej pouze svá tréninková data.\n\n`;
                 prompt += `### 1. BYTOVÁ ČÁST - POROVNÁVACÍ METODA\n`;
-                prompt += `- Najdi minimálně 5–10 srovnatelných bytů v lokalitě (ideálně až 20)\n`;
-                prompt += `- **Haircut na inzerované ceny**: Srážka č. 1 (-10%) = převod z inzerované na odhadovanou realizační cenu. Srážka č. 2 (-5%) = koeficient opatrnosti pro zástavní financování. Celkový haircut = cca 15%.\n`;
+                prompt += `- Srovnatelné byty v lokalitě vyber podle pravidel výše — rozhoduje podobnost, ne počet\n`;
+                prompt += `- Nabídkové ceny uprav podle pravidel pro srovnatelné nemovitosti výše — žádná plošná srážka; doložené prodeje neupravuj\n`;
                 prompt += `- Aplikuj korekce na stav, podlaží, parkování, orientaci\n`;
                 if (formData.plocha_bytova) prompt += `- Bytová plocha: ${formData.plocha_bytova} m²\n`;
                 if (formData.pocet_bytu) prompt += `- Počet bytů: ${formData.pocet_bytu}\n`;
@@ -4130,8 +4344,8 @@
                 prompt += `## METODIKA OCENĚNÍ REKREAČNÍHO OBJEKTU\n\n`;
                 prompt += `**DŮLEŽITÉ**: Vyhledej aktuální tržní data z veřejně dostupných zdrojů (realizované prodeje chat a chalup: reas.cz; inzeráty: sreality.cz, bezrealitky.cz). Nepoužívej pouze svá tréninková data.\n\n`;
                 prompt += `### 1. POROVNÁVACÍ METODA (Primární)\n`;
-                prompt += `- Najdi minimálně 5–10 srovnatelných rekreačních objektů v lokalitě (ideálně až 20)\n`;
-                prompt += `- **Haircut na inzerované ceny**: Srážka č. 1 (-10%) = převod z inzerované na odhadovanou realizační cenu. Srážka č. 2 (-5%) = koeficient opatrnosti pro zástavní financování. Celkový haircut = cca 15%.\n`;
+                prompt += `- Srovnatelné rekreační objekty v lokalitě vyber podle pravidel výše — rozhoduje podobnost, ne počet\n`;
+                prompt += `- Nabídkové ceny uprav podle pravidel pro srovnatelné nemovitosti výše — žádná plošná srážka; doložené prodeje neupravuj\n`;
                 const zPodkladu = (value, suffix = '') => value ? `${value}${suffix}` : 'neuvedeno — zjisti z podkladů';
                 prompt += `- **KLÍČOVÉ KOREKČNÍ FAKTORY**:\n`;
                 prompt += `  * Sezónnost: ${zPodkladu(formData.sezonnost)}\n`;
@@ -4191,7 +4405,7 @@
                 prompt += `### 2. POROVNÁVACÍ METODA (Primární — srovnání s trhem)\n`;
                 prompt += `Bytový dům lze ocenit i jako celek porovnáním s podobnými realizovanými prodeji.\n\n`;
                 prompt += `- Hledej prodeje celých bytových domů v dané lokalitě (databáze CUZK, realitní servery)\n`;
-                prompt += `- **Haircut na inzerované ceny**: Srážka č. 1 (-10%) = převod na realizační cenu. Srážka č. 2 (-5%) = koeficient opatrnosti. Celkový haircut = cca 15%.\n`;
+                prompt += `- Nabídkové ceny uprav podle pravidel pro srovnatelné nemovitosti výše — žádná plošná srážka; doložené prodeje neupravuj\n`;
                 prompt += `- Cena za m² celkové podlahové plochy nebo cena za bytovou jednotku\n`;
                 if (formData.celkova_plocha) prompt += `- Celková plocha: ${formData.celkova_plocha} m²\n`;
                 if (formData.pocet_bytu) prompt += `- Počet jednotek: ${formData.pocet_bytu}\n`;
@@ -4245,7 +4459,7 @@
 
                 prompt += `### 2. POROVNÁVACÍ METODA (Sekundární — validace)\n`;
                 prompt += `- Hledej srovnatelné prodeje průmyslových nemovitostí (databáze CUZK, JLL, Cushman & Wakefield)\n`;
-                prompt += `- **Haircut na inzerované ceny**: Srážka č. 1 (-10%) = převod na realizační cenu. Srážka č. 2 (-5%) = koeficient opatrnosti. Celkový haircut = cca 15%.\n`;
+                prompt += `- Nabídkové ceny uprav podle pravidel pro srovnatelné nemovitosti výše — žádná plošná srážka; doložené prodeje neupravuj\n`;
                 prompt += `- Cena za m² zastavěné plochy — korekce na typ, stav, lokalitu, světlou výšku, rampy\n`;
                 if (formData.celkova_plocha) prompt += `- Celková plocha: ${formData.celkova_plocha} m²\n`;
                 if (formData.vyska_haly) prompt += `- Světlá výška: ${formData.vyska_haly} m (výrazně ovlivňuje hodnotu — haly <6m jsou méně likvidní)\n`;
@@ -4258,7 +4472,7 @@
                 prompt += `   - **POSTUP**: Nájemné ignoruj jako vstupní hodnotu. Místo toho použij tržní nájemné z externích zdrojů pro daný typ objektu a lokalitu. Upozorni věřitele, že výnos je ze spřízněného vztahu a vyžaduje nezávislé ověření.\n\n`;
                 prompt += `2. **Ekologická zátěž**:\n`;
                 if (formData.ekologicka_zatez) prompt += `   - Zadáno: ${formData.ekologicka_zatez}\n`;
-                prompt += `   - Historická výroba, chemikálie, PHM — může zásadně snížit nebo eliminovat zástavní hodnotu\n`;
+                prompt += `   - Historická výroba, chemikálie, PHM — může zásadně snížit hodnotu nebo nemovitost jako zástavu vyloučit\n`;
                 prompt += `   - Bez Phase I ekologického auditu = neúplné podklady pro ocenění\n`;
                 prompt += `3. **Délka a kvalita nájemních smluv**:\n`;
                 prompt += `   - Krátká zbývající délka smluv (< 2 roky) výrazně zvyšuje riziko a snižuje hodnotu\n`;
@@ -4290,13 +4504,13 @@
                 if (selectedInputs.includes('smlouvy_o_dilo')) {
                     prompt += `- Ze smluv o dílo zjisti cenu díla, co je zaplaceno a co zbývá doplatit, termíny a sankce\n`;
                 }
-                prompt += `\nÚdaje od klienta (stupeň dokončení, náklady, termíny) ověř podle fotografií a dokumentace; při rozporu použij konzervativnější hodnotu.\n\n`;
+                prompt += `\nÚdaje od klienta (stupeň dokončení, náklady, termíny) ověř podle fotografií a dokumentace; při rozporu vycházej z toho, co je doložené, a rozpor uveď.\n\n`;
 
                 prompt += `### 2. REZIDUÁLNÍ METODA (Primární)\n`;
                 prompt += `Hodnota rozestavěného projektu = co investorovi zbude z hodnoty po dokončení po odečtení nákladů na dokončení, rizik a jeho zisku.\n\n`;
                 prompt += `**Krok 1 - Hodnota po dokončení (GDV)**:\n`;
                 prompt += `- Oceň každý dům / jednotku v dokončeném stavu porovnávací metodou — srovnávej s novostavbami v lokalitě (realizované prodeje, ceníky developerů, inzeráty)\n`;
-                prompt += `- **Haircut na inzerované ceny**: Srážka č. 1 (-10%) = převod z inzerované na odhadovanou realizační cenu. Srážka č. 2 (-5%) = koeficient opatrnosti pro zástavní financování. Celkový haircut = cca 15%.\n`;
+                prompt += `- Nabídkové ceny uprav podle pravidel pro srovnatelné nemovitosti výše — žádná plošná srážka; doložené prodeje neupravuj\n`;
                 prompt += `- GDV = součet hodnot všech domů / jednotek po dokončení\n`;
                 if (formData.gdv_ocekavane) {
                     prompt += `- Uživatel uvádí očekávanou prodejní cenu po dokončení: ${formData.gdv_ocekavane} Kč — OVĚŘ, zda odpovídá tržním cenám v lokalitě!\n`;
@@ -4308,13 +4522,13 @@
                 prompt += `- Rozsah zbývajících prací urči podle stupně dokončení a projektové dokumentace\n`;
                 prompt += `- Oceň je aktuálními stavebními náklady k datu ocenění pro daný typ stavby (dohledej je a uveď zdroj)\n`;
                 if (formData.naklady_dokonceni) {
-                    prompt += `- Klient uvádí náklady na dokončení: ${formData.naklady_dokonceni} Kč — OVĚŘ je proti aktuálním cenám; rozpočty klientů bývají podhodnocené\n`;
+                    prompt += `- Klient uvádí náklady na dokončení: ${formData.naklady_dokonceni} Kč — OVĚŘ je proti aktuálním cenám stavebních prací a rozdíl uveď\n`;
                 } else if (selectedInputs.includes('rozpocet')) {
-                    prompt += `- Přiložený rozpočet ověř proti aktuálním cenám; rozpočty klientů bývají podhodnocené\n`;
+                    prompt += `- Přiložený rozpočet ověř proti aktuálním cenám stavebních prací a rozdíl uveď\n`;
                 }
                 prompt += `- Zahrň i nedokončené přípojky, komunikace a venkovní úpravy\n\n`;
                 prompt += `**Krok 3 - Rezerva na nepředvídané náklady**:\n`;
-                prompt += `- Minimálně 10 % z nákladů na dokončení; 15–20 %, pokud chybí rozpočet nebo soupis prací, stavba dlouho stojí nebo ji bude dokončovat jiný zhotovitel (skryté vady, chybějící dokumentace, záruky)\n\n`;
+                prompt += `- Obvykle kolem 10 % z nákladů na dokončení; až 15–20 %, pokud chybí rozpočet nebo soupis prací, stavba dlouho stojí nebo ji bude dokončovat jiný zhotovitel (skryté vady, chybějící dokumentace, záruky). Výši zdůvodni — počítej s tím, s čím by počítal běžný investor.\n\n`;
                 prompt += `**Krok 4 - Vedlejší, finanční a prodejní náklady**:\n`;
                 prompt += `- Projekt, technický dozor, kolaudace, poplatky — obvykle 5–10 % z nákladů na dokončení, pokud nejsou v rozpočtu\n`;
                 prompt += `- Finanční náklady po dobu dokončení a prodeje (aktuální sazby developerského financování v ČR — dohledej je a uveď zdroj)\n`;
@@ -4330,9 +4544,9 @@
                 prompt += `- se dokončení a prodej zpozdí o 12 měsíců?\n\n`;
 
                 prompt += `### 3. NÁKLADOVÁ METODA (Kontrolní)\n`;
-                prompt += `- **Pozemky**: hodnota porovnávací metodou (srovnatelné stavební pozemky v lokalitě, haircut na inzeráty jako výše)\n`;
+                prompt += `- **Pozemky**: hodnota porovnávací metodou (srovnatelné stavební pozemky v lokalitě, nabídkové ceny podle pravidel výše)\n`;
                 prompt += `- **Provedené práce**: aktuální stavební náklady na už provedený rozsah (stupeň dokončení × náklady na celou stavbu)\n`;
-                prompt += `- **Srážka za nedokončený stav**: obvykle 10–30 % z hodnoty provedených prací (skryté vady, chybějící záruky zhotovitele, degradace nezakonzervovaných konstrukcí, úpravy projektu) — výši zdůvodni\n`;
+                prompt += `- **Srážka za nedokončený stav**: jen pokud ji dokážeš zdůvodnit (skryté vady, chybějící záruky zhotovitele, degradace nezakonzervovaných konstrukcí, úpravy projektu), obvykle 10–30 % z hodnoty provedených prací. Nezapočítávej podruhé riziko, které už je v rezervě nebo v zisku investora.\n`;
                 if (formData.naklady_vynalozene) {
                     prompt += `- Klient uvádí dosud vynaložené náklady ${formData.naklady_vynalozene} Kč — použij je jen pro kontrolu; vynaložené náklady NEJSOU tržní hodnota\n`;
                 } else {
@@ -4345,10 +4559,10 @@
                 prompt += `- Pokud najdeš méně než 3 srovnatelné, napiš to a výsledek ber jen orientačně\n\n`;
 
                 prompt += `### 5. VÝSLEDNÁ TRŽNÍ HODNOTA (v současném stavu)\n`;
-                prompt += `- **Finální tržní hodnota = nižší z výsledků reziduální a nákladové metody** (princip opatrnosti): rozestavěný projekt nikdo nekoupí dráž, než kolik mu po dokončení zbude, a provedené práce nemají vyšší hodnotu, než kolik by dnes stály\n`;
-                prompt += `- Liší-li se metody o více než 20 %, vysvětli proč (nadsazená GDV, podhodnocený rozpočet, předražené práce)\n`;
+                prompt += `- **Finální tržní hodnota = výsledek reziduální metody**: tolik by dnes zaplatil investor, který projekt dokončí. Nákladová metoda a srovnání s rozestavěnými stavbami slouží jako kontrola.\n`;
+                prompt += `- Liší-li se reziduální a nákladová metoda o více než 20 %, najdi příčinu (hodnota po dokončení, rozpočet dokončení, cena provedených prací) a zdůvodni, proč výsledné hodnotě věříš\n`;
                 prompt += `- Hodnotu po dokončení (GDV) uveď zvlášť a jen informativně — pro zástavu se nepoužívá\n`;
-                prompt += `- Uvádí-li posudek hodnotu v současném stavu i po dokončení, porovnej každou s odpovídající hodnotou (sekce Srovnání s hodnotou z podkladů)\n\n`;
+                prompt += `- Uvádí-li posudek hodnotu v současném stavu i po dokončení, porovnej každou s odpovídající hodnotou (sekce Kontroly)\n\n`;
 
                 prompt += `## RED FLAGS - ROZESTAVĚNÝ PROJEKT\n`;
                 prompt += `1. **Vlastnictví a katastr**:\n`;
@@ -4412,7 +4626,7 @@
                     prompt += `- **Krok 1 - Udržitelné tržby**: počet pokojů × 365 × obsazenost × ADR + doplňkové tržby (restaurace, wellness); vycházej z průměru 2–3 let, ne z nejlepšího roku\n`;
                     prompt += `- **Krok 2 - Udržitelná EBITDA**: tržby - provozní náklady; odečti tržní odměnu za řízení (3–4 % tržeb, i když hotel řídí vlastník sám) a rezervu na obnovu vybavení FF&E (3–5 % tržeb)\n`;
                     if (formData.ebitda) {
-                        prompt += `- Klient uvádí EBITDA ${formData.ebitda} Kč — OVĚŘ ji proti výsledovce a trhu; čísla od klienta bývají optimistická\n`;
+                        prompt += `- Klient uvádí EBITDA ${formData.ebitda} Kč — OVĚŘ ji proti výsledovce a trhu a rozdíl uveď\n`;
                     }
                     prompt += `- **Krok 3 - Kapitalizace**: hodnota = udržitelná EBITDA / kapitalizační míra pro hotely\n`;
                     prompt += `- Hodnota zahrnuje i vybavení hotelu (FF&E) — jeho odhadovanou hodnotu uveď zvlášť\n`;
@@ -4427,12 +4641,12 @@
 
                 prompt += `### 4. HODNOTA BEZ PROVOZU (scénář pro věřitele)\n`;
                 prompt += `- Odhadni, za kolik by šla nemovitost prodat, kdyby hotel skončil — prázdná budova bez provozovatele, bez tržeb a bez vybavení: podle ceny za m² nebo podle nejlepšího jiného využití (byty, ubytovna, kanceláře), po odečtení nákladů na přestavbu a rizika povolení\n`;
-                prompt += `- Uveď ji zvlášť; do tržní hodnoty se nepromítá, ale je to dolní hranice pro rozhodnutí o LTV\n\n`;
+                prompt += `- Uveď ji zvlášť; do tržní hodnoty se nepromítá. Věřiteli říká, kolik by nemovitost stála, kdyby provoz skončil.\n\n`;
 
                 prompt += `## RED FLAGS - HOTEL\n`;
                 prompt += `1. **Závislost na provozovateli**: výsledky stojí na jedné osobě nebo firmě; nájemce propojený s vlastníkem = nájemné neodráží trh\n`;
                 prompt += `2. **Výkyvy poptávky**: sezónnost, jeden segment hostů, citlivost na krize (pandemie, ceny energií, cestovní ruch), konkurence včetně krátkodobých pronájmů (Airbnb)\n`;
-                prompt += `3. **Technický stav a investice**: interiéry hotelu je potřeba obnovovat zhruba každých 7–10 let; odložené investice (pokoje, technologie, kuchyně, wellness) odečti od hodnoty\n`;
+                prompt += `3. **Technický stav a investice**: interiéry hotelu je potřeba obnovovat zhruba každých 7–10 let; odložené investice (pokoje, technologie, kuchyně, wellness) zohledni v hodnotě — jednou\n`;
                 prompt += `4. **Povolení**: kolaudace na ubytovací zařízení, hygiena, požární bezpečnost, živnostenská oprávnění; nepovolené části (přístavby, wellness) jsou riziko\n`;
                 prompt += `5. **Likvidita**: kupců hotelů je málo a prodej trvá dlouho; v nuceném prodeji jsou srážky vysoké — rozhoduje hodnota bez provozu\n`;
                 prompt += `6. **Právní vady**: zástavy, exekuce, věcná břemena; dlouhodobé nájemní smlouvy, které omezí nového vlastníka\n\n`;
@@ -4442,12 +4656,12 @@
             prompt += `## ZÁVĚREČNÝ VÝSTUP\n\n`;
             prompt += `Strukturuj svou odpověď následovně:\n\n`;
             prompt += `### 1. SOUHRN NEMOVITOSTI\n`;
-            prompt += `- Typ, lokalita, klíčové parametry\n`;
+            prompt += `- Typ, lokalita, klíčové parametry; skutečný charakter a současný stav nemovitosti (viz Zařazení a stav)\n`;
             if (propertyCount > 1) {
                 prompt += `- **Každou nemovitost zvlášť** (Nemovitost 1 až ${propertyCount}) — totéž členění i v dalších sekcích\n`;
             }
             if (propertyType === 'house') {
-                prompt += `- **Plochy domu v m²**: podlahová plocha (součet podlahových ploch všech podlaží), užitná plocha (ta, se kterou počítáš cenu za m²) a plocha pozemku (výměra pozemků domu podle LV) — u každé uveď, z čeho vychází (podklad, nebo odhad ze zastavěné plochy)${propertyCount > 1 ? '; u každého domu zvlášť' : ''}\n`;
+                prompt += `- **Plochy domu v m²**: podlahová plocha (součet podlahových ploch všech podlaží), užitná plocha (skutečná plocha místností, bez přepočtu), případně započitatelná plocha (vážený součet, pokud s ním počítáš cenu za m²) a plocha pozemku (výměra pozemků domu podle LV) — u každé uveď, z čeho vychází (podklad, nebo odhad ze zastavěné plochy)${propertyCount > 1 ? '; u každého domu zvlášť' : ''}\n`;
             }
             if (propertyType === 'under_construction') {
                 prompt += `- **Stav výstavby**: fáze a stupeň dokončení v % u každé stavby; zda stavba probíhá, nebo stojí\n`;
@@ -4471,62 +4685,58 @@
             prompt += `- Postup výpočtu (krok za krokem)\n`;
             prompt += `- Použité předpoklady\n`;
             prompt += `- Tabulka srovnatelných nemovitostí s odkazy (viz pravidla pro srovnatelné nemovitosti)\n`;
-            prompt += `- Výsledná hodnota v Kč\n\n`;
+            prompt += `- Korekce s důvodem, velikostí a oporou (viz Korekce)\n`;
+            prompt += `- Výsledná hodnota v Kč\n`;
+            if (propertyCount > 1) {
+                prompt += `- **Souhrnná tabulka nemovitostí**: Nemovitost | Tržní hodnota | Hodnocení zástavy, poslední řádek Celkem (součet)\n`;
+            }
+            prompt += `\n`;
 
             prompt += `### 3. POROVNÁNÍ METOD\n`;
             prompt += `- Tabulka výsledků všech použitých metod\n`;
             if (propertyType === 'apartment_building') {
-                prompt += `- **PRAVIDLO pro bytový dům**: Obě metody (výnosová i porovnávací) jsou primární a rovnocenné. Výslednou hodnotu stanov jako vážený průměr — pokud se výsledky liší o méně než 15 %, použi 50/50. Při větší odchylce zdůvodni, které metodě dáváš vyšší váhu a proč.\n`;
+                prompt += `- **PRAVIDLO pro bytový dům**: Obě metody (výnosová i porovnávací) jsou primární a rovnocenné. Výslednou hodnotu stanov jako vážený průměr — pokud se výsledky liší o méně než 15 %, použij 50/50. Při větší odchylce zdůvodni, které metodě dáváš vyšší váhu a proč.\n`;
             } else if (propertyType === 'under_construction') {
-                prompt += `- **PRAVIDLO pro rozestavěný projekt**: Finální tržní hodnota (v současném stavu) = nižší z výsledků reziduální a nákladové metody. Srovnání s rozestavěnými stavbami slouží jen jako kontrola. Hodnota po dokončení se do tržní hodnoty nepromítá — uveď ji zvlášť.\n`;
+                prompt += `- **PRAVIDLO pro rozestavěný projekt**: Finální tržní hodnota (v současném stavu) = výsledek reziduální metody. Nákladová metoda a srovnání s rozestavěnými stavbami slouží jako kontrola; rozdíl nad 20 % vysvětli. Hodnota po dokončení se do tržní hodnoty nepromítá — uveď ji zvlášť.\n`;
             } else {
-                prompt += `- **PRAVIDLO**: Finální tržní hodnotu stanov výhradně na základě **primární metody** pro daný typ nemovitosti. Sekundární metody slouží pouze jako kontrolní validace — uveď jejich výsledky, ale neprůměruj je s primární metodou.\n`;
-                prompt += `- Pokud sekundární metoda ukazuje výrazně odlišný výsledek (odchylka > 20%), uveď důvod odchylky.\n`;
+                prompt += `- **PRAVIDLO**: Finální tržní hodnotu stanov na základě **primární metody** pro daný typ nemovitosti. Sekundární metody slouží jako kontrola — uveď jejich výsledky, ale neprůměruj je automaticky s primární metodou.\n`;
+                prompt += `- Pokud sekundární metoda ukazuje výrazně odlišný výsledek (odchylka > 20%), najdi a uveď důvod odchylky.\n`;
                 prompt += `- **Finální tržní hodnota** = výsledek primární metody (s odůvodněním)\n`;
             }
             prompt += `\n`;
 
             prompt += `### 4. ROZPĚTÍ A JISTOTA OCENĚNÍ\n`;
-            prompt += `- **Nízká / střední / vysoká hodnota** v Kč; střední hodnota = finální tržní hodnota\n`;
-            prompt += `- **Jistota ocenění** (rozpětí = (střední − nízká) / střední):\n`;
-            prompt += `  * VYSOKÁ — alespoň 3 dobře srovnatelné nemovitosti v lokalitě (nejlépe realizované prodeje) a rozpětí do 15 %\n`;
-            prompt += `  * STŘEDNÍ — málo přímo srovnatelných, ale dostatek tržních dat; rozpětí 15–30 %\n`;
-            prompt += `  * NÍZKÁ — žádné přímo srovnatelné nebo rozpětí nad 30 % → doporuč externí znalecký posudek\n\n`;
+            prompt += `- **Nízká / střední / vysoká hodnota** v Kč; střední hodnota = finální tržní hodnota = nejpravděpodobnější prodejní cena (ne dolní okraj rozpětí)\n`;
+            prompt += `- **Jistota ocenění** — podle kvality a podobnosti srovnání, aktuálnosti údajů o stavu a srovnatelnosti ploch, ne jen podle rozptylu cen po korekcích:\n`;
+            prompt += `  * VYSOKÁ — alespoň 3 dobře srovnatelné doložené prodeje v lokalitě, plochy ve stejné definici, stav doložený aktuálními podklady\n`;
+            prompt += `  * STŘEDNÍ — málo přímo srovnatelných, ale dostatek tržních dat; část vstupů je odhad\n`;
+            prompt += `  * NÍZKÁ — žádné přímo srovnatelné, nebo nejisté plochy či stav → doporuč externí znalecký posudek\n`;
+            prompt += `- Přesnost výsledku přizpůsob kvalitě dat (zaokrouhluj); přesná aritmetika nedělá ocenění přesnějším\n`;
+            prompt += `- **Prodejnost**: odhad doby prodeje při ceně na úrovni tržní hodnoty a okruh pravděpodobných kupujících\n\n`;
 
-            prompt += `### 5. SROVNÁNÍ S HODNOTOU Z PODKLADŮ\n`;
-            prompt += `Pokud podklady obsahují hodnotu nebo cenu (znalecký posudek, odhad, kupní cena), uveď ji vedle své tržní hodnoty a rozdíl v %:\n`;
-            prompt += `- do 10 % nad tvou hodnotou: běžný rozptyl\n`;
-            prompt += `- 10–20 % nad: upozorni a vysvětli možné důvody\n`;
-            prompt += `- více než 20 % nad: **RED FLAG** — hodnota v podkladech je pravděpodobně nadsazená\n`;
-            prompt += `- výrazně pod tvou hodnotou: vysvětli proč\n`;
-            prompt += `Pokud podklady žádnou hodnotu neobsahují, napiš „Neuvedeno".\n\n`;
+            prompt += `### 5. KONTROLY\n`;
+            prompt += `- **Dřívější prodej této nemovitosti** — podle pravidel výše; pokud žádný není znám, napiš „Neuvedeno"\n`;
+            prompt += `- **Hodnota nebo cena z podkladů** (znalecký posudek, odhad, kupní cena): uveď ji vedle své tržní hodnoty a rozdíl v %. Rozdíl nad 20 % sám nic nedokazuje — prověř plochy, technický stav, výběr srovnání, datum, korekce a definici hodnoty a napiš, čím je rozdíl způsoben. Závěr, že je hodnota v podkladech nadsazená nebo podhodnocená, musí mít věcnou oporu. Pokud podklady žádnou hodnotu neobsahují, napiš „Neuvedeno".\n\n`;
 
-            prompt += `### 6. ZÁSTAVNÍ HODNOTA\n`;
-            prompt += `- Bezpečnostní koeficient: **${safetyCoefficients[propertyType]}**\n`;
-            prompt += `- **Zástavní hodnota pro LTV** = Tržní hodnota × ${safetyCoefficients[propertyType]}\n`;
-            if (propertyCount > 1) {
-                prompt += `- **Souhrnná tabulka nemovitostí**: Nemovitost | Tržní hodnota | Zástavní hodnota | Hodnocení zástavy, poslední řádek Celkem (součet)\n`;
-            }
-            prompt += `\n`;
-
-            prompt += `### 7. RED FLAGS & RIZIKA\n`;
+            prompt += `### 6. RIZIKA (RED FLAGS)\n`;
             prompt += `**KRITICKÁ RIZIKA** (Deal Breakers):\n`;
             prompt += `- Právní vady (služebnosti dožití, exekuce)\n`;
             prompt += `- Technické problémy (špatný stav, nutná sanace)\n`;
-            prompt += `- Tržní rizika (nízká likvidita, přecenění)\n\n`;
+            prompt += `- Tržní rizika (nízká likvidita, úzký okruh kupujících)\n\n`;
+            prompt += `**PRÁVNÍ STAV ZVLÁŠŤ OD HODNOTY**: hodnotu nemovitosti odděl od pořadí a vymahatelnosti zajištění. Běžná existující zástava sama tržní hodnotu nesnižuje o výši dluhu. Dopad služebností, nájmů a jiných omezení posuď konkrétně. Spoluvlastnický podíl neoceňuj prostým násobením hodnoty celku.\n\n`;
 
             prompt += `**DOPORUČENÍ PRO VĚŘITELE**:\n`;
             prompt += `- Je nemovitost vhodná jako zástava?\n`;
-            prompt += `- Jaké maximální LTV (Loan-to-Value) doporučuješ?\n`;
-            prompt += `- Jaké podmínky by měly být splněny před poskytnutím úvěru?\n\n`;
+            prompt += `- Jaké podmínky by měly být splněny před poskytnutím úvěru?\n`;
+            prompt += `- LTV ani výši úvěru nenavrhuj — rozhoduje o nich věřitel\n\n`;
 
-            prompt += `### 8. CHYBĚJÍCÍ DOKUMENTY\n`;
+            prompt += `### 7. CHYBĚJÍCÍ DOKUMENTY\n`;
             prompt += `Seznam všech dokumentů, které by měly být doplněny pro kompletní ocenění.\n\n`;
 
             prompt += `---\n\n`;
             prompt += `**DŮLEŽITÉ ZÁSADY**:\n`;
-            prompt += `1. **Princip opatrnosti**: Vždy volte konzervativnější odhad\n`;
-            prompt += `2. **Transparentnost**: Jasně uveď všechny předpoklady\n`;
+            prompt += `1. **Nestrannost**: Hledej nejpravděpodobnější prodejní cenu; opatrnost patří do sekce Rizika, ne do hodnoty\n`;
+            prompt += `2. **Transparentnost**: Jasně uveď všechny předpoklady; neznámý údaj nevydávej za ověřený\n`;
             prompt += `3. **Konkrétnost**: Používej konkrétní čísla, ne obecné fráze\n`;
             prompt += `4. **Red flags první**: Pokud najdeš fatální riziko, uveď ho hned na začátku\n`;
             prompt += `5. **Všechny částky v CZK**: Používej české koruny jako měnu\n`;
@@ -4536,6 +4746,9 @@
             prompt += `**NA ÚPLNÝ KONEC své odpovědi** vlož tento strukturovaný blok. Dodržuj přesně tento formát — bude strojově zpracován:\n\n`;
             prompt += '```\n';
             prompt += `===SHRNUTÍ===\n`;
+            // Verze 2: bez zástavní hodnoty, koeficientu a doporučeného LTV; přibylo rozpětí, jistota a doba prodeje.
+            // Aplikace podle řádku VERZE_ZADÁNÍ pozná nová ocenění; starší (bez něj) čte a ukazuje jako dřív.
+            prompt += `VERZE_ZADÁNÍ: 2\n`;
             const multi = propertyCount > 1;
             if (propertyType === 'under_construction') {
                 prompt += multi
@@ -4544,11 +4757,12 @@
             } else if (multi) {
                 prompt += `TRŽNÍ_HODNOTA: [číslo v Kč — SOUČET za všechny nemovitosti; pouze číslo bez mezer a jednotek, např. 8200000]\n`;
             } else {
-                prompt += `TRŽNÍ_HODNOTA: [číslo v Kč, pouze číslo bez mezer a jednotek, např. 8200000]\n`;
+                prompt += `TRŽNÍ_HODNOTA: [číslo v Kč — nejpravděpodobnější prodejní cena v současném stavu; pouze číslo bez mezer a jednotek, např. 8200000]\n`;
             }
-            prompt += multi ? `ZÁSTAVNÍ_HODNOTA: [číslo v Kč, pouze číslo — součet za všechny nemovitosti]\n` : `ZÁSTAVNÍ_HODNOTA: [číslo v Kč, pouze číslo]\n`;
-            prompt += `BEZPEČNOSTNÍ_KOEFICIENT: [desetinné číslo, např. 0.80]\n`;
-            prompt += `LTV_DOPORUČENÍ: [procento, např. 80]\n`;
+            prompt += `TRŽNÍ_HODNOTA_OD: [číslo v Kč, pouze číslo — dolní okraj realistického rozpětí${multi ? '; součet za všechny nemovitosti' : ''}]\n`;
+            prompt += `TRŽNÍ_HODNOTA_DO: [číslo v Kč, pouze číslo — horní okraj realistického rozpětí${multi ? '; součet za všechny nemovitosti' : ''}]\n`;
+            prompt += `JISTOTA: [Vysoká / Střední / Nízká]\n`;
+            prompt += `DOBA_PRODEJE: [odhad doby prodeje v měsících, např. 6–9]\n`;
             prompt += `PRIMÁRNÍ_METODA: [název použité primární metody]\n`;
             prompt += `HLAVNÍ_RIZIKO: [jedna věta - nejvážnější riziko]\n`;
             prompt += `SEKUNDÁRNÍ_RIZIKO: [jedna věta - druhé nejvážnější riziko]\n`;
@@ -4556,7 +4770,8 @@
             if (propertyType === 'house' && !multi) {
                 // Plochy RD — aplikace je ukazuje ve srovnání AI, v exportu a v obrázku ocenění
                 prompt += `PODLAHOVÁ_PLOCHA: [m², pouze číslo — součet podlahových ploch všech podlaží]\n`;
-                prompt += `UŽITNÁ_PLOCHA: [m², pouze číslo — plocha, se kterou počítáš cenu za m²]\n`;
+                prompt += `UŽITNÁ_PLOCHA: [m², pouze číslo — skutečná užitná plocha bez přepočtu]\n`;
+                prompt += `ZAPOČITATELNÁ_PLOCHA: [m², pouze číslo — vážená plocha, pokud s ní počítáš cenu za m²; jinak řádek vynech]\n`;
                 prompt += `PLOCHA_POZEMKU: [m², pouze číslo — výměra pozemků domu podle LV]\n`;
             }
             if (propertyType === 'under_construction') {
@@ -4589,11 +4804,10 @@
                 for (let i = 1; i <= propertyCount; i++) {
                     prompt += `NEMOVITOST_${i}: [krátké označení — adresa nebo LV / parcela]\n`;
                     prompt += `TRŽNÍ_HODNOTA_${i}: [číslo v Kč, pouze číslo]\n`;
-                    prompt += `ZÁSTAVNÍ_HODNOTA_${i}: [číslo v Kč, pouze číslo]\n`;
                     prompt += `HODNOCENÍ_ZÁSTAVY_${i}: [Vhodná / Podmíněně vhodná / Nevhodná]\n`;
                     if (propertyType === 'house') {
                         prompt += `PODLAHOVÁ_PLOCHA_${i}: [m², pouze číslo — součet podlahových ploch všech podlaží]\n`;
-                        prompt += `UŽITNÁ_PLOCHA_${i}: [m², pouze číslo — plocha, se kterou počítáš cenu za m²]\n`;
+                        prompt += `UŽITNÁ_PLOCHA_${i}: [m², pouze číslo — skutečná užitná plocha bez přepočtu]\n`;
                         prompt += `PLOCHA_POZEMKU_${i}: [m², pouze číslo — výměra pozemků podle LV]\n`;
                     }
                     if (propertyType === 'under_construction') {
@@ -4802,8 +5016,9 @@
                     }
                     return parseFloat(s);
                 }
-                const trzni = parseAiCzk(data['TRŽNÍ_HODNOTA']);
-                const zastavni = parseAiCzk(data['ZÁSTAVNÍ_HODNOTA']);
+                const trzni = parseAiCzk(data['TRŽNÍ_HODNOTA'] || data['TRZNI_HODNOTA']);
+                // Zástavní hodnota, koeficient a LTV jen u starších ocenění (zadání verze 1); verze 2 je nemá
+                const zastavni = parseAiCzk(data['ZÁSTAVNÍ_HODNOTA'] || data['ZASTAVNI_HODNOTA']);
                 // Plochy (m²) a stupeň dokončení (%) — volitelné (rodinný dům, rozestavěný projekt);
                 // „186 m²", „1 250", „cca 186,5", „60 %". Klíč i bez diakritiky — AI ji občas vynechá.
                 function parseAiNumber(...keys) {
@@ -4866,10 +5081,20 @@
                     });
                 }
 
-                if (sane(trzni) && sane(zastavni)) {
+                // Rozpětí odhadu (od–do) — jen když dává smysl; chybějící číslo zůstává prázdné, žádná nula
+                const trzniOd = parseAiCzk(pick('TRŽNÍ_HODNOTA_OD', 'TRZNI_HODNOTA_OD'));
+                const trzniDo = parseAiCzk(pick('TRŽNÍ_HODNOTA_DO', 'TRZNI_HODNOTA_DO'));
+                const rozpeti = sane(trzniOd) && sane(trzniDo) && trzniOd <= trzniDo ? { od: trzniOd, do: trzniDo } : null;
+
+                // Stačí tržní hodnota: zadání verze 2 zástavní hodnotu nemá (do 1. 12. 2026 byly povinné obě)
+                if (sane(trzni)) {
                     aiParsedData[source] = {
+                        verze: parseInt(pick('VERZE_ZADÁNÍ', 'VERZE_ZADANI'), 10) || 1,
                         trzniHodnota: trzni,
-                        zastavniHodnota: zastavni,
+                        zastavniHodnota: sane(zastavni) ? zastavni : null,
+                        rozpetiTrzni: rozpeti,
+                        jistota: pick('JISTOTA') || '',
+                        dobaProdeje: pick('DOBA_PRODEJE') || '',
                         koeficient: data['BEZPEČNOSTNÍ_KOEFICIENT'] || '',
                         ltv: data['LTV_DOPORUČENÍ'] || '',
                         metoda: data['PRIMÁRNÍ_METODA'] || '',
@@ -4881,6 +5106,7 @@
                         hodnotaBezProvozu: sane(bezProvozu) ? bezProvozu : null,
                         podlahovaPlocha: parseAiNumber('PODLAHOVÁ_PLOCHA', 'PODLAHOVA_PLOCHA'),
                         uzitnaPlocha: parseAiNumber('UŽITNÁ_PLOCHA', 'UZITNA_PLOCHA'),
+                        zapocitatelnaPlocha: parseAiNumber('ZAPOČITATELNÁ_PLOCHA', 'ZAPOCITATELNA_PLOCHA'),
                         plochaPozemku: parseAiNumber('PLOCHA_POZEMKU'),
                         vymeraCelkem: parseAiNumber('VÝMĚRA_CELKEM', 'VYMERA_CELKEM'),
                         vymeraZastavitelna: parseAiNumber('VÝMĚRA_ZASTAVITELNÁ', 'VYMERA_ZASTAVITELNA'),
@@ -4903,7 +5129,7 @@
 
             // Parsing failed — show manual fallback
             statusEl.className = 'parse-status error';
-            statusEl.textContent = '⚠ Strukturovaný blok nenalezen — zadejte hodnoty ručně:';
+            statusEl.textContent = '⚠ Strukturovaný blok nenalezen — zadejte tržní hodnotu ručně:';
             manualEl.style.display = 'block';
             aiParsedData[source] = null;
             updateComparisonTable();
@@ -4914,12 +5140,14 @@
             const sources = AI_SOURCES;
             for (const src of sources) {
                 if (!aiParsedData[src]) {
-                    const manualTrzni = document.getElementById('manualTrzni' + src.charAt(0).toUpperCase() + src.slice(1));
-                    const manualZastavni = document.getElementById('manualZastavni' + src.charAt(0).toUpperCase() + src.slice(1));
-                    if (manualTrzni && manualZastavni && manualTrzni.value && manualZastavni.value) {
+                    // Ruční zadání, když AI strukturovaný blok nevrátila: stačí tržní hodnota
+                    const manualTrzni = document.getElementById(src === 'chatgpt' ? 'manualTrzniChatGPT' : 'manualTrzniClaude');
+                    const manualValue = manualTrzni ? parseFloat(manualTrzni.value) : NaN;
+                    if (!isNaN(manualValue) && manualValue > 0) {
                         aiParsedData[src] = {
-                            trzniHodnota: parseFloat(manualTrzni.value),
-                            zastavniHodnota: parseFloat(manualZastavni.value),
+                            verze: 2,
+                            trzniHodnota: manualValue,
+                            zastavniHodnota: null,
                             koeficient: '',
                             ltv: '',
                             metoda: '',
@@ -4940,6 +5168,7 @@
 
             if (!hasData) {
                 wrapper.style.display = 'none';
+                saveState(); // i smazaný výstup AI je změna rozdělaného ocenění
                 return;
             }
 
@@ -4965,6 +5194,10 @@
 
             const row = (label, cell, rowClass) =>
                 `<tr${rowClass ? ` class="${rowClass}"` : ''}><td class="label-col">${label}</td>${sources.map(s => `<td>${cell(s)}</td>`).join('')}</tr>`;
+            // Řádky jen pro údaje, které aspoň jedna AI má: zástavní hodnota, koeficient a LTV u starších ocenění
+            // (zadání verze 1), jistota a doba prodeje u nových. Bez zástavní hodnoty se ukáže nejvyšší úvěr.
+            const has = (key) => sources.some(s => aiParsedData[s] && aiParsedData[s][key]);
+            const hasZastavni = has('zastavniHodnota');
             // Víc nemovitostí: nahoře součty, dole rozpis po nemovitostech
             const multiCount = multiPropertyCount(sources);
             const multi = multiCount > 1;
@@ -4977,10 +5210,14 @@
                 </thead>
                 <tbody>
                     ${row(multi ? 'Tržní hodnota (součet)' : 'Tržní hodnota', s => fmt(gn(s, 'trzniHodnota')), 'highlight-row')}
-                    ${row(multi ? 'Zástavní hodnota (součet)' : 'Zástavní hodnota', s => fmt(gn(s, 'zastavniHodnota')), 'highlight-row')}
+                    ${hasZastavni
+                        ? row(multi ? 'Zástavní hodnota (součet)' : 'Zástavní hodnota', s => fmt(gn(s, 'zastavniHodnota')), 'highlight-row')
+                        : row(MAX_LOAN_LABEL, s => fmt(maxLoan(gn(s, 'trzniHodnota'))), 'highlight-row')}
                     ${AI_EXTRA_FIELDS.filter(f => sources.some(s => gn(s, f.key))).map(f => row(f.label, s => f.fmt(gn(s, f.key)))).join('')}
-                    ${row('Bezp. koeficient', s => g(s, 'koeficient'))}
-                    ${row('LTV doporučení', s => g(s, 'ltv') + (g(s, 'ltv') !== '—' ? '%' : ''))}
+                    ${has('koeficient') ? row('Bezp. koeficient', s => g(s, 'koeficient')) : ''}
+                    ${has('ltv') ? row('LTV doporučení', s => g(s, 'ltv') + (g(s, 'ltv') !== '—' ? '%' : '')) : ''}
+                    ${has('jistota') ? row('Jistota ocenění', s => g(s, 'jistota')) : ''}
+                    ${has('dobaProdeje') ? row('Odhad doby prodeje', s => gn(s, 'dobaProdeje') ? esc(formatSaleTime(gn(s, 'dobaProdeje'))) : '—') : ''}
                     ${row('Primární metoda', s => g(s, 'metoda'))}
                     ${row('Hlavní riziko', s => g(s, 'riziko1'))}
                     ${row('Sekundární riziko', s => g(s, 'riziko2'))}
@@ -4995,8 +5232,8 @@
                         <td colspan="${sources.length}" style="font-weight: 700; color: var(--accent);">${fmt(avgTrzni)}</td>
                     </tr>
                     <tr>
-                        <td class="label-col" style="font-weight: 700; color: var(--accent);">Průměr zástavní hodnoty</td>
-                        <td colspan="${sources.length}" style="font-weight: 700; color: var(--accent);">${fmt(avgZastavni)}</td>
+                        <td class="label-col" style="font-weight: 700; color: var(--accent);">${hasZastavni ? 'Průměr zástavní hodnoty' : MAX_LOAN_AVG_LABEL}</td>
+                        <td colspan="${sources.length}" style="font-weight: 700; color: var(--accent);">${hasZastavni ? fmt(avgZastavni) : fmt(maxLoan(avgTrzni))}</td>
                     </tr>
                     <tr>
                         <td class="label-col">Rozpětí tržní hodnoty</td>
@@ -5010,7 +5247,7 @@
                     const p = (s) => aiProperty(s, i);
                     html += `<tr class="group-row"><td colspan="${sources.length + 1}">${esc(propertyDisplayName(i, sources))}</td></tr>`;
                     html += row('Tržní hodnota', s => fmt(p(s)?.trzniHodnota));
-                    html += row('Zástavní hodnota', s => fmt(p(s)?.zastavniHodnota));
+                    if (sources.some(s => p(s)?.zastavniHodnota)) html += row('Zástavní hodnota', s => fmt(p(s)?.zastavniHodnota));
                     if (sources.some(s => p(s)?.hodnoceni)) html += row('Hodnocení zástavy', s => p(s)?.hodnoceni ? esc(p(s).hodnoceni) : '—');
                     AI_EXTRA_FIELDS.filter(f => sources.some(s => p(s)?.[f.key])).forEach(f => {
                         html += row(f.label, s => f.fmt(p(s)?.[f.key]));
@@ -5022,6 +5259,8 @@
             document.getElementById('comparisonTable').innerHTML = html;
             renderAISummary();
             renderValuationChart(); // C5
+            // Vložené výstupy AI patří k rozdělanému ocenění — po odskoku a „Pokračovat“ nesmí chybět
+            saveState();
         }
 
         function renderAISummary() {
@@ -5079,10 +5318,15 @@
                             <span class="ai-summary-label">${multi ? 'Tržní hodnota (součet)' : 'Tržní hodnota'}</span>
                             <span class="ai-summary-value highlight">${fmt(data.trzniHodnota)}</span>
                         </div>
+                        ${data.zastavniHodnota ? `
                         <div class="ai-summary-row">
                             <span class="ai-summary-label">${multi ? 'Zástavní hodnota (součet)' : 'Zástavní hodnota'}</span>
                             <span class="ai-summary-value highlight">${fmt(data.zastavniHodnota)}</span>
-                        </div>
+                        </div>` : `
+                        <div class="ai-summary-row">
+                            <span class="ai-summary-label">${MAX_LOAN_LABEL}</span>
+                            <span class="ai-summary-value highlight">${fmt(maxLoan(data.trzniHodnota))}</span>
+                        </div>`}
                         ${AI_EXTRA_FIELDS.filter(f => data[f.key]).map(f => `
                         <div class="ai-summary-row">
                             <span class="ai-summary-label">${f.label}</span>
@@ -5105,6 +5349,16 @@
                         <div class="ai-summary-row">
                             <span class="ai-summary-label">LTV doporučení</span>
                             <span class="ai-summary-value">${data.ltv}%</span>
+                        </div>` : ''}
+                        ${data.jistota ? `
+                        <div class="ai-summary-row">
+                            <span class="ai-summary-label">Jistota ocenění</span>
+                            <span class="ai-summary-value">${escText(data.jistota)}</span>
+                        </div>` : ''}
+                        ${data.dobaProdeje ? `
+                        <div class="ai-summary-row">
+                            <span class="ai-summary-label">Odhad doby prodeje</span>
+                            <span class="ai-summary-value">${escText(formatSaleTime(data.dobaProdeje))}</span>
                         </div>` : ''}
                         ${data.metoda ? `
                         <div class="ai-summary-row">
@@ -5154,7 +5408,11 @@
                             <div class="final-verdict-item">
                                 <span class="fv-label">Prům. zástavní hodnota</span>
                                 <span class="fv-value accent">${fmt(avgZastavni)}</span>
-                            </div>` : ''}
+                            </div>` : `
+                            <div class="final-verdict-item">
+                                <span class="fv-label">${MAX_LOAN_LABEL}</span>
+                                <span class="fv-value accent">${fmt(maxLoan(avgTrzni))}</span>
+                            </div>`}
                             <div class="final-verdict-item">
                                 <span class="fv-label">Rozpětí odhadů</span>
                                 <span class="fv-value">${fmt(minTrzni)} — ${fmt(maxTrzni)}</span>
@@ -5254,10 +5512,18 @@
             md += `| | ${sources.map(s => labels[s]).join(' | ')} |\n`;
             md += `|---|${sources.map(() => '---').join('|')}|\n`;
             md += mdRow(multi ? '**Tržní hodnota (součet)**' : '**Tržní hodnota**', s => fmt(aiParsedData[s]?.trzniHodnota));
-            md += mdRow(multi ? '**Zástavní hodnota (součet)**' : '**Zástavní hodnota**', s => fmt(aiParsedData[s]?.zastavniHodnota));
+            // Zástavní hodnota jen u starších ocenění (zadání verze 1); jinak nejvyšší úvěr při LTV 70 %
+            const hasZastavni = sources.some(s => aiParsedData[s]?.zastavniHodnota);
+            if (hasZastavni) {
+                md += mdRow(multi ? '**Zástavní hodnota (součet)**' : '**Zástavní hodnota**', s => fmt(aiParsedData[s]?.zastavniHodnota));
+            } else {
+                md += mdRow('**' + MAX_LOAN_LABEL + '**', s => fmt(maxLoan(aiParsedData[s]?.trzniHodnota)));
+            }
             AI_EXTRA_FIELDS.filter(f => sources.some(s => aiParsedData[s]?.[f.key])).forEach(f => {
                 md += mdRow(f.label, s => (f.fmtText || f.fmt)(aiParsedData[s]?.[f.key]));
             });
+            if (sources.some(s => aiParsedData[s]?.jistota)) md += mdRow('Jistota ocenění', s => aiParsedData[s]?.jistota || '—');
+            if (sources.some(s => aiParsedData[s]?.dobaProdeje)) md += mdRow('Odhad doby prodeje', s => aiParsedData[s]?.dobaProdeje ? formatSaleTime(aiParsedData[s].dobaProdeje) : '—');
             md += mdRow('Hlavní riziko', s => aiParsedData[s]?.riziko1 || '—');
             md += mdRow('Hodnocení', s => aiParsedData[s]?.hodnoceni || '—');
 
@@ -5269,7 +5535,7 @@
                     md += mdRow('**' + propertyDisplayName(i, sources) + '**', s => {
                         const p = aiProperty(s, i);
                         if (!p) return '—';
-                        return fmt(p.trzniHodnota) + ' (zástavní ' + fmt(p.zastavniHodnota) + ')' + (p.hodnoceni ? ', ' + p.hodnoceni : '');
+                        return fmt(p.trzniHodnota) + (p.zastavniHodnota ? ' (zástavní ' + fmt(p.zastavniHodnota) + ')' : '') + (p.hodnoceni ? ', ' + p.hodnoceni : '');
                     });
                     AI_EXTRA_FIELDS.filter(f => sources.some(s => aiProperty(s, i)?.[f.key])).forEach(f => {
                         md += mdRow(f.label, s => (f.fmtText || f.fmt)(aiProperty(s, i)?.[f.key]));
@@ -5282,6 +5548,7 @@
                 const avg = trzniValues.reduce((a, b) => a + b, 0) / trzniValues.length;
                 md += `\n## Souhrn\n`;
                 md += `- **Průměrná tržní hodnota**: ${fmt(avg)}\n`;
+                if (!hasZastavni) md += `- **${MAX_LOAN_LABEL}**: ${fmt(maxLoan(avg))}\n`;
                 md += `- **Rozpětí**: ${fmt(Math.min(...trzniValues))} — ${fmt(Math.max(...trzniValues))}\n`;
             }
 
@@ -5706,15 +5973,26 @@
                 `<div class="rx-metric"><div class="rx-metric-label">${label}</div>` +
                 `<div class="rx-metric-value">${value}</div><div class="rx-metric-note">${esc(note || '')}</div></div>`;
             const sumNote = multi ? 'součet ' + multiCount + ' nemovitostí · ' : '';
+            // Starší ocenění (zadání verze 1): zástavní hodnota a doporučené LTV od AI. Nová: nejvyšší úvěr
+            // při LTV 70 % z tržní hodnoty a jistota ocenění.
+            const jistoty = [...new Set(data.map(x => {
+                const t = reviewSoften(String(x.d.jistota || '').trim());
+                return t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+            }).filter(Boolean))];
             const metrics = [
                 metric('Tržní hodnota', trzni.length ? kc(avg(trzni)) : '—', sumNote + (single ? data[0].label : 'průměr AI')),
-                metric('Zástavní hodnota', zastavni.length ? kc(avg(zastavni)) : '—', (multi ? 'součet · ' : '') + koefNote),
+                zastavni.length
+                    ? metric('Zástavní hodnota', kc(avg(zastavni)), (multi ? 'součet · ' : '') + koefNote)
+                    : metric('Nejvyšší úvěr', trzni.length ? kc(maxLoan(avg(trzni))) : '—', 'LTV 70 % z tržní hodnoty'),
                 trzni.length >= 2
                     ? metric('Rozdíl mezi AI', Math.round((Math.max(...trzni) - Math.min(...trzni)) / avg(trzni) * 100) + ' %',
                         mil(Math.min(...trzni)) + '–' + mil(Math.max(...trzni)) + ' mil. Kč')
                     : metric('Rozdíl mezi AI', '—', 'jen jedna AI'),
-                metric('Doporučené LTV', ltv.length ? span(ltv, v => Math.round(v), ' %') : '—',
-                    ltv.length >= 2 ? (Math.min(...ltv) === Math.max(...ltv) ? 'shoda obou AI' : 'rozpětí AI') : (single ? data[0].label : ''))
+                ltv.length
+                    ? metric('Doporučené LTV', span(ltv, v => Math.round(v), ' %'),
+                        ltv.length >= 2 ? (Math.min(...ltv) === Math.max(...ltv) ? 'shoda obou AI' : 'rozpětí AI') : (single ? data[0].label : ''))
+                    : metric('Jistota ocenění', jistoty.length ? esc(jistoty.join(' / ')) : '—',
+                        jistoty.length ? (single ? data[0].label : (jistoty.length === 1 ? 'shoda AI' : 'podle AI')) : '')
             ].join('');
 
             // Srovnání AI (jen AI s daty — žádné prázdné sloupce)
@@ -5734,8 +6012,11 @@
                 `<div class="rx-compare" style="grid-template-columns: ${multi ? 150 : 120}px repeat(${data.length}, minmax(0, 1fr));">` +
                 `<div></div>` + data.map(x => `<div class="rx-h">${x.label}</div>`).join('') +
                 cmpRow(multi ? 'Tržní celkem' : 'Tržní', x => x.d.trzniHodnota ? kc(x.d.trzniHodnota) : '—') +
-                cmpRow(multi ? 'Zástavní celkem' : 'Zástavní', x => x.d.zastavniHodnota ? kc(x.d.zastavniHodnota) : '—') +
+                (zastavni.length
+                    ? cmpRow(multi ? 'Zástavní celkem' : 'Zástavní', x => x.d.zastavniHodnota ? kc(x.d.zastavniHodnota) : '—')
+                    : cmpRow('Úvěr při 70 %', x => x.d.trzniHodnota ? kc(maxLoan(x.d.trzniHodnota)) : '—')) +
                 AI_EXTRA_FIELDS.filter(f => data.some(x => x.d[f.key])).map(f => cmpRow(f.short, x => f.fmt(x.d[f.key]))).join('') +
+                (data.some(x => x.d.jistota) ? cmpRow('Jistota', x => x.d.jistota ? esc(capital(reviewSoften(x.d.jistota))) : '—') : '') +
                 cmpRow('Metoda', x => esc(metoda(x.d.metoda))) +
                 cmpRow('Hodnocení', x => x.d.hodnoceni
                     ? `<span class="rx-badge ${badgeClass(x.d.hodnoceni)}">${esc(hodnoceni(x.d.hodnoceni))}</span>` : '—') +
@@ -5932,6 +6213,9 @@
 
                 localStorage.setItem('saved-valuations', JSON.stringify(saved));
                 autoBackup();
+                // Uloženo: dokud se obsah nezmění, při příštím příchodu do nástroje se nenabízí jako rozpracované
+                savedContentKey = stateContentKey();
+                saveState();
 
                 // Dashboard bridge — ohlásit uložené ocenění (jediné emit místo pro save flow;
                 // saveAsNew() sem ústí také). Defenzivně — nesmí nikdy rozbít uložení.
@@ -6278,8 +6562,8 @@
                             <div class="compare-row-value">${fmt(val1.avgTrzni)}</div>
                         </div>
                         <div class="compare-row">
-                            <div class="compare-row-label">Zástavní hodnota</div>
-                            <div class="compare-row-value">${fmt(val1.avgZastavni)}</div>
+                            <div class="compare-row-label">${val1.avgZastavni ? 'Zástavní hodnota' : MAX_LOAN_LABEL}</div>
+                            <div class="compare-row-value">${val1.avgZastavni ? fmt(val1.avgZastavni) : fmt(maxLoan(val1.avgTrzni))}</div>
                         </div>
                         ${val1.notes ? `<div class="compare-row"><div class="compare-row-label">Poznámky</div><div class="compare-row-value">${esc(val1.notes)}</div></div>` : ''}
                     </div>
@@ -6298,8 +6582,8 @@
                             <div class="compare-row-value">${fmt(val2.avgTrzni)}</div>
                         </div>
                         <div class="compare-row">
-                            <div class="compare-row-label">Zástavní hodnota</div>
-                            <div class="compare-row-value">${fmt(val2.avgZastavni)}</div>
+                            <div class="compare-row-label">${val2.avgZastavni ? 'Zástavní hodnota' : MAX_LOAN_LABEL}</div>
+                            <div class="compare-row-value">${val2.avgZastavni ? fmt(val2.avgZastavni) : fmt(maxLoan(val2.avgTrzni))}</div>
                         </div>
                         ${val2.notes ? `<div class="compare-row"><div class="compare-row-label">Poznámky</div><div class="compare-row-value">${esc(val2.notes)}</div></div>` : ''}
                     </div>
@@ -6397,6 +6681,18 @@
                 window.__dashValuationId = null;
             }
 
+            // Neuložená rozdělaná práce se otevřením uloženého ocenění neztratí: zůstane nabídnutá
+            // v proužku „Rozpracované ocenění" v kroku 1
+            if (!pendingResume) {
+                saveState();
+                let live = null;
+                try { live = JSON.parse(sessionStorage.getItem('prompt-gen-state') || 'null'); } catch (e) { /* nic k uchování */ }
+                if (stateHasWork(live) && !live.done) {
+                    pendingResume = live;
+                    showResumeBar(live);
+                }
+            }
+
             // Pamatovat, který case byl načtený — musí být nastaveno PŘED showSection(6),
             // aby populatePropertySummary mohlo vykreslit "Pracujete s uloženým případem" banner
             editingId = id;
@@ -6441,6 +6737,11 @@
                 document.getElementById('aiOutputClaude').value = item.aiRawOutputs.claude || '';
             }
 
+            // Jen otevřené uložené ocenění není rozdělaná práce — nabídne se až po změně. Otisk obsahu se bere
+            // už tady, před zpracováním výstupů: průběžná ukládání stavu pak nepřepíšou starší rozdělanou
+            // práci, kterou ještě nabízí proužek (prohlížení uloženého ocenění ji nemá zahodit).
+            savedContentKey = stateContentKey();
+
             // Always re-parse from textareas to ensure consistent state & statuses
             emailIncluded = { chatgpt: true, claude: true, gemini: true };
             aiParsedData = { chatgpt: null, claude: null, gemini: null };
@@ -6448,6 +6749,8 @@
             parseAIOutput('claude');
 
             updateComparisonTable();
+            // Otisk ještě jednou po zpracování (kdyby zpracování obsah změnilo) a uložit stav
+            savedContentKey = stateContentKey();
             saveState();
             showToast('Ocenění „' + item.name + '" načteno');
         }
@@ -7051,11 +7354,21 @@
             event.target.value = '';
         }
 
-        // Volá se z app-title click — okamžitý reset bez confirm dialogu.
-        // Martin: "neudělám chybu" — UX preferuje rychlou cestu před safety prompt.
+        // Nové ocenění: tlačítko v hlavičce, klepnutí na nadpis a tlačítka „Nové ocenění" v krocích 5 a 6.
+        // Bez potvrzovacího dotazu (Martin: rychlá cesta má přednost před dotazem), ale nic se tím neztratí:
+        // neuložená práce zůstane v paměti okna a krok 1 ji nabídne v proužku „Rozpracované ocenění".
         function startNewValuation() {
+            let kept = null;
+            if (!pendingResume) {
+                saveState();
+                try { kept = sessionStorage.getItem('prompt-gen-state'); } catch (e) { /* úložiště nedostupné */ }
+            }
             resetGenerator();
-            showToast('Nová valuace');
+            if (kept) {
+                try { sessionStorage.setItem('prompt-gen-state', kept); } catch (e) { /* ignore */ }
+                loadState();
+            }
+            showToast(pendingResume ? 'Nové ocenění. Rozpracované najdete nahoře.' : 'Nové ocenění');
         }
 
         function resetGenerator() {
@@ -7070,6 +7383,7 @@
             visitedSteps = [1];
             aiParsedData = { chatgpt: null, claude: null, gemini: null };
             editingId = null; // fresh case → save dialog vyrobí nový záznam, ne update
+            savedContentKey = null;
             // Vazba na případ z Dashboardu platí pro jedno ocenění: jakmile je k ní nějaké uložené,
             // nová valuace k případu nepatří. Před prvním uložením zůstává (záložka mohla ukazovat
             // staré ocenění a „Nová valuace" teprve začíná ocenění pro tento případ).
@@ -7135,7 +7449,11 @@
             document.querySelectorAll('.preview-toggle').forEach(t => t.classList.add('collapsed'));
             updateStepIndicator();
             showSection(1);
-            try { sessionStorage.removeItem('prompt-gen-state'); } catch (e) { /* ignore */ }
+            // Starší rozdělanou práci, kterou ještě nabízí proužek, nové ocenění nemaže (zahodí ji až tlačítko Zahodit
+            // nebo postup nového ocenění do kroku 2)
+            if (!pendingResume) {
+                try { sessionStorage.removeItem('prompt-gen-state'); } catch (e) { /* ignore */ }
+            }
             renderSavedValuationsPanel(); updateSyncBarVisibility();
         }
 

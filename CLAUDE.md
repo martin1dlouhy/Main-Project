@@ -35,6 +35,16 @@ Martin now works mainly in the desktop app „Investment Tools“ (a private Cla
 
 Other intentional legacy identifiers: IndexedDB `ProfiLendTermSheets`, CSS class `.profilend-badge`, Marketing Agent brand slug `profilend` and Drive path `brand-assets/profilend/`, Dashboard `LEGACY_SHEET_TITLE` (fallback lookup of the old Google Sheet name, same idea as `LEGACY_ROOT_FOLDER_NAME`) — stored user data depends on them.
 
+## R-E Prompt Generator (`real-estate-prompt-generator.html`, rebuild since 1 Dec 2026)
+
+The tool builds an assignment for an AI (ChatGPT, Claude). Martin runs it there with the documents attached, pastes the answers back, and the tool compares and saves them. Design, findings and Martin's decisions: `claude-workspace/specs/2026-12-01-re-generator-prestavba-design.md`. Stages 1 and 2 are built; stage 3 (new wizard: groups, more types, a separate step for the state of the building) waits for Martin.
+
+- **Goal of the AI output (Martin, 1 Dec 2026): the most accurate market value, plus warnings about risks.** The assignment (`buildPrompt()`, version 2) forbids caution discounts inside the value and tells the AI not to compute a collateral value, a safety coefficient or an LTV. Never bring those back without Martin: the stacked discounts of version 1 valued a house bought in 2020 for 4.3M CZK at 4.5–4.6M.
+- **The lender's part is computed by the tool:** „Nejvyšší úvěr (LTV 70 %)“ = market value × `MAX_LTV` (0.70). A lower LTV is Martin's own call and is not in the tool.
+- **Machine-readable block:** `VERZE_ZADÁNÍ: 2`, `TRŽNÍ_HODNOTA`, `TRŽNÍ_HODNOTA_OD`, `TRŽNÍ_HODNOTA_DO`, `JISTOTA`, `DOBA_PRODEJE` and the older fields; a block is accepted when the market value alone is sane. Valuations saved earlier (version 1: `ZÁSTAVNÍ_HODNOTA`, `BEZPEČNOSTNÍ_KOEFICIENT`, `LTV_DOPORUČENÍ`) must keep showing those rows: every view (table, cards, final summary, picture, Markdown export, compare dialog) branches on whether a collateral value is present.
+- **Unfinished work (`prompt-gen-state` in `sessionStorage`) is never restored by itself.** Coming into the tool always starts a new valuation at step 1; unsaved work is offered by the bar „Rozpracované ocenění“ (Pokračovat / Zahodit) and continues at the furthest step reached. There is one slot. It is kept when Martin clicks „Nové ocenění“ (header, title, steps 5 and 6: `startNewValuation()`), when he opens a saved valuation (`loadSavedValuation` parks it) and while he only looks at a saved one. It is replaced when other unsaved work passes step 1, and dropped by „Zahodit“ or by a hand-over from the Dashboard. A saved valuation without changes (`done`, compared through `stateContentKey()`) is not offered. The rules live in `saveState()`; `pendingResume`, `savedContentKey` and `STEP_NAMES` must stay declared at the top of the script, because `loadState()` runs during load.
+- **Checks** (app project, `sestav/zkus.sh`): `re` (the whole flow in the app, old and new saved valuations), `re2` (the bar, „Nové ocenění“, the manual value, and the wording of the assignment for every type: forbidden and required passages), `zadani` (prints the assignments; refresh `default-ai-prompt.md` from it). They check wording and arithmetic, never whether a price is „right“: the real test is Martin running a known property through the AI.
+
 ## CRM (`crm.html`, since Nov 2026)
 
 People Martin has a business relationship with (intermediaries and clients). `database.html` stays the LinkedIn prospecting tool; only people who replied move to the CRM. Spec: `claude-workspace/specs/2026-11-12-crm-etapa-1-design.md` (stage 1; deployment 1 = people, card, table import; deployment 2 = „Dnes“, contact log, bulk e-mail copy, settings, backup). Stage 1 (both deployments), stage 2 (saved recipient lists, e-mail templates, Outlook draft, salutations and mail-merge table) and stage 3 (hand-over from Database, cases from the Dashboard, partner numbers) are built (12–13 Nov 2026).
@@ -149,6 +159,6 @@ No automated suite. Kritik walkthrough after every change: load → input → ca
 
 ## Reference
 
-- [default-ai-prompt.md](default-ai-prompt.md) — master prompt for the Real Estate valuator.
+- [default-ai-prompt.md](default-ai-prompt.md) — a generated sample of the assignment the R-E Generator builds for the AI (family house, version 2 of 1 Dec 2026). The tool does not load it; the source is `buildPrompt()` in `real-estate-prompt-generator.html`.
 - [APP-TEMPLATE.html](APP-TEMPLATE.html), [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) — legacy DayNight; for new apps follow skill `web-app-builder` instead.
 - `_archiv/` — outdated project overviews and design handoff, kept for history only.
